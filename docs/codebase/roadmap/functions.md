@@ -193,6 +193,8 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
 - `adminDict` → `web/src/locales/admin.ts:4` (Task 1) — typed localization dictionary for admin portal (re-exported from `ar/admin.ts`)
 - `adminNavGroups` → `web/src/components/admin/admin-nav.config.ts:24` (Task 1) — hierarchical navigation groups sourcing labels from `adminDict`
 - `getAdminBreadcrumbs` → `web/src/components/admin/admin-nav.config.ts:51` (Task 1) — dynamic breadcrumb resolver for admin routes
+- `AdminSidebar` → `web/src/components/admin/AdminSidebar.tsx:21` (Task 2) — collapsible admin sidebar with brand mark, toggle button, and semantic tokens
+- `AdminSidebarNavContent` → `web/src/components/admin/AdminSidebar.tsx:82` (Task 2) — reusable admin navigation content with tooltips in collapsed mode
 
 ### Pages
 - `HomePage` → `web/src/pages/storefront/HomePage.tsx` (Task 8.1) — hero banner (assets/hero.png), debounced search (300ms), CategoryTabs, ProductGrid fed by `useProducts({category, q})`
