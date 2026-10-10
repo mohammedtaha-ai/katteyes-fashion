@@ -17,6 +17,11 @@
 - **RTL & Logical Properties:** Use CSS logical properties (`ps-*`, `pe-*`, `start-*`, `end-*`, `ms-*`, `me-*`) for padding, margin, and absolute positioning.
 - **Zero Hardcoded UI Strings (i18n-Ready Dictionary):** 100% of user-facing labels, group titles, button text, aria-labels, placeholders, and breadcrumbs MUST be defined in dedicated dictionary files under `web/src/locales/ar/admin.ts`. Components must NEVER hardcode Arabic strings directly in JSX. Adding a new language later (e.g., `web/src/locales/en/admin.ts`) will require zero component refactoring.
 - **Non-Regression:** Zero page diffs on existing page contents (`git diff --name-only 4044ae6fc3a36c2a8a42f1f596a4084ca6f0d862..HEAD -- web/src/pages`).
+- **Strict Naming Conventions:**
+  - React components: `PascalCase` (e.g., `AdminSidebar.tsx`, `AdminHeader.tsx`, `AdminLayout.tsx`).
+  - Config, helpers, utilities: `kebab-case` (e.g., `admin-nav.config.ts`).
+  - Translation dictionaries: `web/src/locales/<lang>/admin.ts` exporting `<scope><Lang>` and re-exported via `web/src/locales/<scope>.ts`.
+  - UI primitives: adhere to established repo conventions (`breadcrumb.tsx`, `sheet.tsx`, `dialog.tsx`), with canonical `Button.tsx` (uppercase) retained for zero-breakage backward compatibility.
 - **Source Contract Enforcement:** Every stateful or boundary component carries a living contract validated by `source-contracts.test.ts`.
 
 ---
@@ -38,6 +43,15 @@
   - `AdminNavGroup`: `{ label: string, items: AdminNavItem[] }`
   - `adminNavGroups`: Hierarchical array of navigation items sourcing labels from `adminDict`.
   - `getAdminBreadcrumbs(pathname: string)`: Helper returning `{ title: string, to?: string }[]` for the current admin path.
+
+- [ ] **Step 0: Pre-flight Verification of Phase 1A Primitives & Baseline**
+
+Run in Docker:
+```bash
+docker compose exec -T web ls src/components/ui/Button.tsx src/components/ui/sheet.tsx src/components/ui/dropdown-menu.tsx src/components/ui/breadcrumb.tsx src/components/ui/avatar.tsx src/components/ui/tooltip.tsx src/components/ui/separator.tsx
+git diff --name-only 4044ae6fc3a36c2a8a42f1f596a4084ca6f0d862..HEAD -- web/src/pages
+```
+Expected: All primitives exist and git diff is completely empty (zero changes on existing pages).
 
 - [ ] **Step 1: Write test for dictionary, navigation config, and breadcrumb helper**
 
@@ -758,6 +772,21 @@ describe('AdminLayout', () => {
     expect(screen.getByText('قائمة الطلبات هنا')).toBeInTheDocument()
     expect(screen.getByText(adminDict.brand.name)).toBeInTheDocument()
     expect(screen.getByText('أ')).toBeInTheDocument()
+  })
+
+  it('renders root shell with dir="rtl" attribute', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <Routes>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<div>الرئيسية</div>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    )
+
+    const rootDiv = container.querySelector('[dir="rtl"]')
+    expect(rootDiv).toBeInTheDocument()
   })
 
   it('persists sidebar collapse state in localStorage on toggle', async () => {
