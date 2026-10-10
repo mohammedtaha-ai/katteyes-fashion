@@ -15,62 +15,77 @@
 - **Semantic Tokens Exclusively:** Use semantic variables from Phase 1A (`bg-sidebar-background`, `text-sidebar-foreground`, `bg-sidebar-primary`, `border-sidebar-border`, `bg-background`, `border-border`, etc.). Zero hardcoded palette names (`amber-600`, `zinc-900`).
 - **Icon Directionality:** Directional icons (`ChevronRight`, `ChevronLeft`, `PanelLeft`, `PanelRight`) mirror in RTL. Content icons (`LayoutDashboard`, `Package`, `FolderTree`, `ShoppingCart`, `Users`, `Settings`, `Search`, `LogOut`, `Menu`, `X`) NEVER rotate.
 - **RTL & Logical Properties:** Use CSS logical properties (`ps-*`, `pe-*`, `start-*`, `end-*`, `ms-*`, `me-*`) for padding, margin, and absolute positioning.
+- **Zero Hardcoded UI Strings (i18n-Ready Dictionary):** 100% of user-facing labels, group titles, button text, aria-labels, placeholders, and breadcrumbs MUST be defined in dedicated dictionary files under `web/src/locales/ar/admin.ts`. Components must NEVER hardcode Arabic strings directly in JSX. Adding a new language later (e.g., `web/src/locales/en/admin.ts`) will require zero component refactoring.
 - **Non-Regression:** Zero page diffs on existing page contents (`git diff --name-only 4044ae6fc3a36c2a8a42f1f596a4084ca6f0d862..HEAD -- web/src/pages`).
 - **Source Contract Enforcement:** Every stateful or boundary component carries a living contract validated by `source-contracts.test.ts`.
 
 ---
 
-### Task 1: Navigation Data Structure & Active Route Utilities
+### Task 1: Admin UI Localization Dictionary & Navigation Data Structure
 
 **Files:**
+- Create: `web/src/locales/ar/admin.ts`
+- Create: `web/src/locales/admin.ts`
 - Create: `web/src/components/admin/admin-nav.config.ts`
 - Test: `web/src/__tests__/components/admin/admin-nav.test.ts`
 
 **Interfaces:**
 - Consumes: `lucide-react` icons
 - Produces:
+  - `adminDict`: Structured typed dictionary of all admin UI strings (brand, nav groups, nav items, header, breadcrumbs).
+  - `AdminDictionary`: TypeScript interface matching dictionary shape for multi-language support.
   - `AdminNavItem`: `{ title: string, to: string, icon: LucideIcon, badge?: string }`
   - `AdminNavGroup`: `{ label: string, items: AdminNavItem[] }`
-  - `adminNavGroups`: Hierarchical array of navigation items (Overview, Commerce, Management).
-  - `getBreadcrumbs(pathname: string)`: Helper returning `{ title: string, to?: string }[]` for the current admin path.
+  - `adminNavGroups`: Hierarchical array of navigation items sourcing labels from `adminDict`.
+  - `getAdminBreadcrumbs(pathname: string)`: Helper returning `{ title: string, to?: string }[]` for the current admin path.
 
-- [ ] **Step 1: Write test for navigation config and breadcrumb helper**
+- [ ] **Step 1: Write test for dictionary, navigation config, and breadcrumb helper**
 
 ```typescript
 // web/src/__tests__/components/admin/admin-nav.test.ts
 import { describe, it, expect } from 'vitest'
+import { adminDict } from '@/locales/admin'
 import { adminNavGroups, getAdminBreadcrumbs } from '@/components/admin/admin-nav.config'
 
-describe('Admin Navigation Config & Helpers', () => {
-  it('contains structured navigation groups with Arabic labels', () => {
+describe('Admin Navigation Config & Localization Dictionary', () => {
+  it('contains structured localization dictionary without missing keys', () => {
+    expect(adminDict.brand.name).toBe('Katteyes')
+    expect(adminDict.brand.panelSubtitle).toBe('لوحة الإدارة')
+    expect(adminDict.navGroups.overview).toBe('نظرة عامة')
+    expect(adminDict.navGroups.commerce).toBe('التجارة والكتالوج')
+    expect(adminDict.navGroups.management).toBe('الإدارة')
+    expect(adminDict.navItems.products).toBe('المنتجات')
+  })
+
+  it('contains structured navigation groups that source labels from dictionary', () => {
     expect(adminNavGroups.length).toBeGreaterThanOrEqual(3)
     const labels = adminNavGroups.map((g) => g.label)
-    expect(labels).toContain('نظرة عامة')
-    expect(labels).toContain('التجارة والكتالوج')
-    expect(labels).toContain('الإدارة')
+    expect(labels).toContain(adminDict.navGroups.overview)
+    expect(labels).toContain(adminDict.navGroups.commerce)
+    expect(labels).toContain(adminDict.navGroups.management)
   })
 
   it('resolves correct breadcrumbs for root /admin', () => {
     const crumbs = getAdminBreadcrumbs('/admin')
     expect(crumbs).toEqual([
-      { title: 'لوحة التحكم', to: '/admin' },
+      { title: adminDict.breadcrumbs.admin, to: '/admin' },
     ])
   })
 
   it('resolves correct breadcrumbs for nested routes /admin/products', () => {
     const crumbs = getAdminBreadcrumbs('/admin/products')
     expect(crumbs).toEqual([
-      { title: 'لوحة التحكم', to: '/admin' },
-      { title: 'المنتجات', to: '/admin/products' },
+      { title: adminDict.breadcrumbs.admin, to: '/admin' },
+      { title: adminDict.breadcrumbs.products, to: '/admin/products' },
     ])
   })
 
   it('resolves correct breadcrumbs for sub-routes /admin/products/new', () => {
     const crumbs = getAdminBreadcrumbs('/admin/products/new')
     expect(crumbs).toEqual([
-      { title: 'لوحة التحكم', to: '/admin' },
-      { title: 'المنتجات', to: '/admin/products' },
-      { title: 'إضافة منتج' },
+      { title: adminDict.breadcrumbs.admin, to: '/admin' },
+      { title: adminDict.breadcrumbs.products, to: '/admin/products' },
+      { title: adminDict.breadcrumbs.new },
     ])
   })
 })
@@ -79,9 +94,65 @@ describe('Admin Navigation Config & Helpers', () => {
 - [ ] **Step 2: Run test in Docker to confirm it fails**
 
 Run: `docker compose exec -T web npm test -- src/__tests__/components/admin/admin-nav.test.ts --run`
-Expected: FAIL (module not found)
+Expected: FAIL (modules not found)
 
-- [ ] **Step 3: Implement `web/src/components/admin/admin-nav.config.ts`**
+- [ ] **Step 3: Implement `web/src/locales/ar/admin.ts` and `web/src/locales/admin.ts`**
+
+```typescript
+// web/src/locales/ar/admin.ts
+export const adminAr = {
+  brand: {
+    name: 'Katteyes',
+    panelSubtitle: 'لوحة الإدارة',
+  },
+  navGroups: {
+    overview: 'نظرة عامة',
+    commerce: 'التجارة والكتالوج',
+    management: 'الإدارة',
+  },
+  navItems: {
+    dashboard: 'لوحة التحكم',
+    products: 'المنتجات',
+    categories: 'الأقسام',
+    orders: 'الطلبات',
+    users: 'المستخدمون',
+    settings: 'الإعدادات',
+  },
+  header: {
+    searchPlaceholder: 'بحث سريع...',
+    searchShortcut: '⌘K',
+    openMobileNav: 'فتح قائمة الجوال',
+    collapseSidebar: 'طي القائمة الجانبية',
+    expandSidebar: 'توسيع القائمة الجانبية',
+    userMenu: 'قائمة المستخدم',
+    viewStore: 'عرض المتجر',
+    logout: 'تسجيل الخروج',
+    defaultAdminName: 'المدير',
+  },
+  breadcrumbs: {
+    admin: 'لوحة التحكم',
+    products: 'المنتجات',
+    new: 'إضافة منتج',
+    categories: 'الأقسام',
+    orders: 'الطلبات',
+    users: 'المستخدمون',
+    settings: 'الإعدادات',
+  },
+} as const
+
+export type AdminDictionary = typeof adminAr
+```
+
+```typescript
+// web/src/locales/admin.ts
+import { adminAr, type AdminDictionary } from './ar/admin'
+
+// Current active locale is Arabic. Adding English later simply imports adminEn here.
+export const adminDict: AdminDictionary = adminAr
+export type { AdminDictionary }
+```
+
+- [ ] **Step 4: Implement `web/src/components/admin/admin-nav.config.ts` consuming `adminDict`**
 
 ```typescript
 import {
@@ -93,6 +164,7 @@ import {
   Settings,
   type LucideIcon,
 } from 'lucide-react'
+import { adminDict } from '@/locales/admin'
 
 export interface AdminNavItem {
   title: string
@@ -108,37 +180,27 @@ export interface AdminNavGroup {
 
 export const adminNavGroups: AdminNavGroup[] = [
   {
-    label: 'نظرة عامة',
+    label: adminDict.navGroups.overview,
     items: [
-      { title: 'لوحة التحكم', to: '/admin', icon: LayoutDashboard },
+      { title: adminDict.navItems.dashboard, to: '/admin', icon: LayoutDashboard },
     ],
   },
   {
-    label: 'التجارة والكتالوج',
+    label: adminDict.navGroups.commerce,
     items: [
-      { title: 'المنتجات', to: '/admin/products', icon: Package },
-      { title: 'الأقسام', to: '/admin/categories', icon: FolderTree },
-      { title: 'الطلبات', to: '/admin/orders', icon: ShoppingCart },
+      { title: adminDict.navItems.products, to: '/admin/products', icon: Package },
+      { title: adminDict.navItems.categories, to: '/admin/categories', icon: FolderTree },
+      { title: adminDict.navItems.orders, to: '/admin/orders', icon: ShoppingCart },
     ],
   },
   {
-    label: 'الإدارة',
+    label: adminDict.navGroups.management,
     items: [
-      { title: 'المستخدمون', to: '/admin/users', icon: Users },
-      { title: 'الإعدادات', to: '/admin/settings', icon: Settings },
+      { title: adminDict.navItems.users, to: '/admin/users', icon: Users },
+      { title: adminDict.navItems.settings, to: '/admin/settings', icon: Settings },
     ],
   },
 ]
-
-const routeTitleMap: Record<string, string> = {
-  admin: 'لوحة التحكم',
-  products: 'المنتجات',
-  new: 'إضافة منتج',
-  categories: 'الأقسام',
-  orders: 'الطلبات',
-  users: 'المستخدمون',
-  settings: 'الإعدادات',
-}
 
 export interface BreadcrumbItemData {
   title: string
@@ -148,10 +210,10 @@ export interface BreadcrumbItemData {
 export function getAdminBreadcrumbs(pathname: string): BreadcrumbItemData[] {
   const segments = pathname.split('/').filter(Boolean)
   if (segments.length === 0 || segments[0] !== 'admin') {
-    return [{ title: 'لوحة التحكم', to: '/admin' }]
+    return [{ title: adminDict.breadcrumbs.admin, to: '/admin' }]
   }
 
-  const breadcrumbs: BreadcrumbItemData[] = [{ title: 'لوحة التحكم', to: '/admin' }]
+  const breadcrumbs: BreadcrumbItemData[] = [{ title: adminDict.breadcrumbs.admin, to: '/admin' }]
 
   if (segments.length === 1) {
     return breadcrumbs
@@ -162,7 +224,7 @@ export function getAdminBreadcrumbs(pathname: string): BreadcrumbItemData[] {
     const seg = segments[i]
     currentPath += `/${seg}`
     const isLast = i === segments.length - 1
-    const title = routeTitleMap[seg] || seg
+    const title = (adminDict.breadcrumbs as Record<string, string>)[seg] || seg
 
     breadcrumbs.push({
       title,
@@ -174,16 +236,16 @@ export function getAdminBreadcrumbs(pathname: string): BreadcrumbItemData[] {
 }
 ```
 
-- [ ] **Step 4: Run test in Docker to confirm it passes**
+- [ ] **Step 5: Run test in Docker to confirm it passes**
 
 Run: `docker compose exec -T web npm test -- src/__tests__/components/admin/admin-nav.test.ts --run`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
-git add web/src/components/admin/admin-nav.config.ts web/src/__tests__/components/admin/admin-nav.test.ts
-git commit -m "feat(admin): add navigation groups configuration and breadcrumb resolver"
+git add web/src/locales/ar/admin.ts web/src/locales/admin.ts web/src/components/admin/admin-nav.config.ts web/src/__tests__/components/admin/admin-nav.test.ts
+git commit -m "feat(admin): add i18n dictionary architecture and admin navigation config"
 ```
 
 ---
@@ -195,7 +257,7 @@ git commit -m "feat(admin): add navigation groups configuration and breadcrumb r
 - Test: `web/src/__tests__/components/admin/AdminSidebar.test.tsx`
 
 **Interfaces:**
-- Consumes: `adminNavGroups` from `./admin-nav.config`, `@/components/ui/Button`, `@/components/ui/tooltip`, `@/components/ui/separator`
+- Consumes: `adminNavGroups` from `./admin-nav.config`, `adminDict` from `@/locales/admin`, `@/components/ui/Button`, `@/components/ui/tooltip`, `@/components/ui/separator`
 - Produces: `<AdminSidebar collapsed={collapsed} onToggleCollapse={onToggle} />` and `<AdminSidebarNavContent />` (reusable inside mobile Sheet).
 
 - [ ] **Step 1: Write test for AdminSidebar**
@@ -206,20 +268,21 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
+import { adminDict } from '@/locales/admin'
 
 describe('AdminSidebar', () => {
-  it('renders brand identity and navigation links in expanded state', () => {
+  it('renders brand identity and navigation links in expanded state sourced from dictionary', () => {
     render(
       <MemoryRouter initialEntries={['/admin/products']}>
         <AdminSidebar collapsed={false} onToggleCollapse={() => {}} />
       </MemoryRouter>
     )
 
-    expect(screen.getByText('Katteyes')).toBeInTheDocument()
-    expect(screen.getByText('لوحة الإدارة')).toBeInTheDocument()
-    expect(screen.getByText('المنتجات')).toBeInTheDocument()
-    expect(screen.getByText('الأقسام')).toBeInTheDocument()
-    expect(screen.getByText('الطلبات')).toBeInTheDocument()
+    expect(screen.getByText(adminDict.brand.name)).toBeInTheDocument()
+    expect(screen.getByText(adminDict.brand.panelSubtitle)).toBeInTheDocument()
+    expect(screen.getByText(adminDict.navItems.products)).toBeInTheDocument()
+    expect(screen.getByText(adminDict.navItems.categories)).toBeInTheDocument()
+    expect(screen.getByText(adminDict.navItems.orders)).toBeInTheDocument()
   })
 
   it('renders collapsed state with icon buttons and tooltips', () => {
@@ -230,9 +293,9 @@ describe('AdminSidebar', () => {
     )
 
     // In collapsed mode, textual titles are hidden from sidebar body
-    expect(screen.queryByText('التجارة والكتالوج')).not.toBeInTheDocument()
-    // Brand mark is still rendered
-    expect(screen.getByLabelText('Katteyes Admin')).toBeInTheDocument()
+    expect(screen.queryByText(adminDict.navGroups.commerce)).not.toBeInTheDocument()
+    // Brand mark is still rendered with accessible label
+    expect(screen.getByLabelText(`${adminDict.brand.name} ${adminDict.brand.panelSubtitle}`)).toBeInTheDocument()
   })
 })
 ```
@@ -242,13 +305,14 @@ describe('AdminSidebar', () => {
 Run: `docker compose exec -T web npm test -- src/__tests__/components/admin/AdminSidebar.test.tsx --run`
 Expected: FAIL
 
-- [ ] **Step 3: Implement `web/src/components/admin/AdminSidebar.tsx`**
+- [ ] **Step 3: Implement `web/src/components/admin/AdminSidebar.tsx` consuming `adminDict`**
 
 ```tsx
 // web/src/components/admin/AdminSidebar.tsx
 import { NavLink } from 'react-router-dom'
 import { Crown, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { adminNavGroups, type AdminNavGroup } from './admin-nav.config'
+import { adminDict } from '@/locales/admin'
 import { Button } from '@/components/ui/Button'
 import {
   Tooltip,
@@ -272,7 +336,7 @@ export function AdminSidebar({
 }: AdminSidebarProps) {
   return (
     <aside
-      aria-label="Katteyes Admin"
+      aria-label={`${adminDict.brand.name} ${adminDict.brand.panelSubtitle}`}
       className={cn(
         'hidden md:flex flex-col border-e border-sidebar-border bg-sidebar-background transition-all duration-300 select-none z-20 h-screen sticky top-0',
         collapsed ? 'w-20' : 'w-64',
@@ -288,10 +352,10 @@ export function AdminSidebar({
           {!collapsed && (
             <div className="flex flex-col truncate">
               <span className="font-bold text-base tracking-wide text-sidebar-foreground">
-                Katteyes
+                {adminDict.brand.name}
               </span>
               <span className="text-xs text-muted-foreground font-medium">
-                لوحة الإدارة
+                {adminDict.brand.panelSubtitle}
               </span>
             </div>
           )}
@@ -301,7 +365,7 @@ export function AdminSidebar({
           variant="ghost"
           size="icon"
           onClick={onToggleCollapse}
-          aria-label={collapsed ? 'توسيع القائمة الجانبية' : 'طي القائمة الجانبية'}
+          aria-label={collapsed ? adminDict.header.expandSidebar : adminDict.header.collapseSidebar}
           className="shrink-0 text-muted-foreground hover:text-foreground"
         >
           {collapsed ? (
@@ -398,7 +462,7 @@ Expected: PASS
 
 ```bash
 git add web/src/components/admin/AdminSidebar.tsx web/src/__tests__/components/admin/AdminSidebar.test.tsx
-git commit -m "feat(admin): implement collapsible AdminSidebar with tooltip support and responsive nav content"
+git commit -m "feat(admin): implement collapsible AdminSidebar with tooltip and dictionary support"
 ```
 
 ---
@@ -412,6 +476,7 @@ git commit -m "feat(admin): implement collapsible AdminSidebar with tooltip supp
 **Interfaces:**
 - Consumes:
   - `getAdminBreadcrumbs` from `./admin-nav.config`
+  - `adminDict` from `@/locales/admin`
   - `useAuthStore` from `@/stores/auth-store`
   - Phase 1A primitives: `Breadcrumb`, `DropdownMenu`, `Avatar`, `Button`, `Sheet`
 - Produces: `<AdminHeader onOpenMobileNav={onOpenMobile} />`
@@ -420,12 +485,13 @@ git commit -m "feat(admin): implement collapsible AdminSidebar with tooltip supp
 
 ```typescript
 // web/src/__tests__/components/admin/AdminHeader.test.tsx
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { AdminHeader } from '@/components/admin/AdminHeader'
 import { useAuthStore } from '@/stores/auth-store'
+import { adminDict } from '@/locales/admin'
 
 describe('AdminHeader', () => {
   beforeEach(() => {
@@ -442,7 +508,7 @@ describe('AdminHeader', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('المنتجات')).toBeInTheDocument()
+    expect(screen.getByText(adminDict.breadcrumbs.products)).toBeInTheDocument()
     expect(screen.getByText('س')).toBeInTheDocument() // Initial of سارة
   })
 
@@ -456,12 +522,12 @@ describe('AdminHeader', () => {
       </MemoryRouter>
     )
 
-    const menuBtn = screen.getByLabelText('فتح قائمة الجوال')
+    const menuBtn = screen.getByLabelText(adminDict.header.openMobileNav)
     await user.click(menuBtn)
     expect(onOpenMobile).toHaveBeenCalledTimes(1)
   })
 
-  it('opens user dropdown menu with logout option', async () => {
+  it('opens user dropdown menu with logout option from dictionary', async () => {
     const user = userEvent.setup()
     render(
       <MemoryRouter initialEntries={['/admin']}>
@@ -469,12 +535,13 @@ describe('AdminHeader', () => {
       </MemoryRouter>
     )
 
-    const avatarBtn = screen.getByLabelText('قائمة المستخدم')
+    const avatarBtn = screen.getByLabelText(adminDict.header.userMenu)
     await user.click(avatarBtn)
 
     expect(screen.getByText('سارة الإدارية')).toBeInTheDocument()
     expect(screen.getByText('admin@katteyes.com')).toBeInTheDocument()
-    expect(screen.getByText('تسجيل الخروج')).toBeInTheDocument()
+    expect(screen.getByText(adminDict.header.logout)).toBeInTheDocument()
+    expect(screen.getByText(adminDict.header.viewStore)).toBeInTheDocument()
   })
 })
 ```
@@ -484,13 +551,14 @@ describe('AdminHeader', () => {
 Run: `docker compose exec -T web npm test -- src/__tests__/components/admin/AdminHeader.test.tsx --run`
 Expected: FAIL
 
-- [ ] **Step 3: Implement `web/src/components/admin/AdminHeader.tsx`**
+- [ ] **Step 3: Implement `web/src/components/admin/AdminHeader.tsx` consuming `adminDict`**
 
 ```tsx
 // web/src/components/admin/AdminHeader.tsx
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { Menu, LogOut, Store, Search } from 'lucide-react'
 import { getAdminBreadcrumbs } from './admin-nav.config'
+import { adminDict } from '@/locales/admin'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/Button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -538,7 +606,7 @@ export function AdminHeader({ onOpenMobileNav }: AdminHeaderProps) {
           variant="ghost"
           size="icon"
           onClick={onOpenMobileNav}
-          aria-label="فتح قائمة الجوال"
+          aria-label={adminDict.header.openMobileNav}
           className="md:hidden shrink-0"
         >
           <Menu className="w-5 h-5" />
@@ -571,9 +639,9 @@ export function AdminHeader({ onOpenMobileNav }: AdminHeaderProps) {
       <div className="flex items-center gap-3">
         <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl border border-input bg-muted/40 text-muted-foreground text-xs font-medium cursor-pointer hover:bg-muted/70 transition-colors">
           <Search className="w-3.5 h-3.5" />
-          <span>بحث سريع...</span>
+          <span>{adminDict.header.searchPlaceholder}</span>
           <kbd className="ms-2 px-1.5 py-0.5 text-[10px] font-semibold bg-background border border-border rounded shadow-xs">
-            ⌘K
+            {adminDict.header.searchShortcut}
           </kbd>
         </div>
 
@@ -582,7 +650,7 @@ export function AdminHeader({ onOpenMobileNav }: AdminHeaderProps) {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="قائمة المستخدم"
+              aria-label={adminDict.header.userMenu}
               className="rounded-full w-9 h-9 border border-border"
             >
               <Avatar className="w-8 h-8">
@@ -596,7 +664,7 @@ export function AdminHeader({ onOpenMobileNav }: AdminHeaderProps) {
             <DropdownMenuLabel>
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-semibold truncate leading-none">
-                  {user?.name || 'المدير'}
+                  {user?.name || adminDict.header.defaultAdminName}
                 </p>
                 <p className="text-xs text-muted-foreground truncate leading-none">
                   {user?.email || 'admin@katteyes.com'}
@@ -607,7 +675,7 @@ export function AdminHeader({ onOpenMobileNav }: AdminHeaderProps) {
             <DropdownMenuItem asChild>
               <Link to="/" className="flex items-center gap-2 cursor-pointer">
                 <Store className="w-4 h-4 text-muted-foreground" />
-                <span>عرض المتجر</span>
+                <span>{adminDict.header.viewStore}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -616,7 +684,7 @@ export function AdminHeader({ onOpenMobileNav }: AdminHeaderProps) {
               className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer flex items-center gap-2"
             >
               <LogOut className="w-4 h-4" />
-              <span>تسجيل الخروج</span>
+              <span>{adminDict.header.logout}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -635,7 +703,7 @@ Expected: PASS
 
 ```bash
 git add web/src/components/admin/AdminHeader.tsx web/src/__tests__/components/admin/AdminHeader.test.tsx
-git commit -m "feat(admin): implement AdminHeader with dynamic breadcrumbs, quick search, and user profile dropdown"
+git commit -m "feat(admin): implement AdminHeader with dynamic breadcrumbs, search, and user menu"
 ```
 
 ---
@@ -651,6 +719,7 @@ git commit -m "feat(admin): implement AdminHeader with dynamic breadcrumbs, quic
 - Consumes:
   - `AdminSidebar` and `AdminSidebarNavContent` from `@/components/admin/AdminSidebar`
   - `AdminHeader` from `@/components/admin/AdminHeader`
+  - `adminDict` from `@/locales/admin`
   - `Sheet`, `SheetContent`, `SheetTitle` from `@/components/ui/sheet`
 - Produces: Refactored `<AdminLayout />` coordinating desktop collapsible sidebar, mobile sheet drawer, and main content `<Outlet />`.
 
@@ -664,6 +733,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { useAuthStore } from '@/stores/auth-store'
+import { adminDict } from '@/locales/admin'
 
 describe('AdminLayout', () => {
   beforeEach(() => {
@@ -686,7 +756,7 @@ describe('AdminLayout', () => {
     )
 
     expect(screen.getByText('قائمة الطلبات هنا')).toBeInTheDocument()
-    expect(screen.getByText('Katteyes')).toBeInTheDocument()
+    expect(screen.getByText(adminDict.brand.name)).toBeInTheDocument()
     expect(screen.getByText('أ')).toBeInTheDocument()
   })
 
@@ -702,7 +772,7 @@ describe('AdminLayout', () => {
       </MemoryRouter>
     )
 
-    const toggleBtn = screen.getByLabelText('طي القائمة الجانبية')
+    const toggleBtn = screen.getByLabelText(adminDict.header.collapseSidebar)
     await user.click(toggleBtn)
 
     expect(localStorage.getItem('katteyes_admin_sidebar_collapsed')).toBe('true')
@@ -715,7 +785,7 @@ describe('AdminLayout', () => {
 Run: `docker compose exec -T web npm test -- src/__tests__/components/layout/AdminLayout.test.tsx --run`
 Expected: FAIL
 
-- [ ] **Step 3: Refactor `web/src/components/layout/AdminLayout.tsx`**
+- [ ] **Step 3: Refactor `web/src/components/layout/AdminLayout.tsx` consuming `adminDict`**
 
 ```tsx
 // web/src/components/layout/AdminLayout.tsx
@@ -724,6 +794,7 @@ import { Outlet } from 'react-router-dom'
 import { AdminSidebar, AdminSidebarNavContent } from '@/components/admin/AdminSidebar'
 import { AdminHeader } from '@/components/admin/AdminHeader'
 import { adminNavGroups } from '@/components/admin/admin-nav.config'
+import { adminDict } from '@/locales/admin'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Crown } from 'lucide-react'
 
@@ -773,8 +844,12 @@ export function AdminLayout() {
               <Crown className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <SheetTitle className="font-bold text-base text-sidebar-foreground">Katteyes</SheetTitle>
-              <p className="text-xs text-muted-foreground font-medium">لوحة الإدارة</p>
+              <SheetTitle className="font-bold text-base text-sidebar-foreground">
+                {adminDict.brand.name}
+              </SheetTitle>
+              <p className="text-xs text-muted-foreground font-medium">
+                {adminDict.brand.panelSubtitle}
+              </p>
             </div>
           </div>
           <div className="flex-1 overflow-y-auto px-4 py-4">
