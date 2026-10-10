@@ -190,6 +190,9 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
   - Table with status filter (new/confirmed/shipped/delivered/cancelled); row → /admin/orders/:number
 - `AdminOrderDetailPage` → `web/src/pages/admin/AdminOrderDetailPage.tsx` (Task 8.7)
   - Customer info + items table + status <select> wired to useUpdateOrderStatus
+- `adminDict` → `web/src/locales/admin.ts:4` (Task 1) — typed localization dictionary for admin portal (re-exported from `ar/admin.ts`)
+- `adminNavGroups` → `web/src/components/admin/admin-nav.config.ts:24` (Task 1) — hierarchical navigation groups sourcing labels from `adminDict`
+- `getAdminBreadcrumbs` → `web/src/components/admin/admin-nav.config.ts:51` (Task 1) — dynamic breadcrumb resolver for admin routes
 
 ### Pages
 - `HomePage` → `web/src/pages/storefront/HomePage.tsx` (Task 8.1) — hero banner (assets/hero.png), debounced search (300ms), CategoryTabs, ProductGrid fed by `useProducts({category, q})`
