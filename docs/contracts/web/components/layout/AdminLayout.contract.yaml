@@ -1,0 +1,44 @@
+# Owns top-level administration shell orchestration, layout geometry, responsive
+# mobile drawer, and sidebar collapse persistence.
+#
+# Sidebar state is persisted under 'katteyes_admin_sidebar_collapsed' in localStorage.
+# Coordinates desktop persistent sidebar and off-canvas mobile drawer via Radix Sheet.
+
+name: admin-layout
+version: 1
+status: current
+source: web/src/components/layout/AdminLayout.tsx
+
+shapes:
+  AdminLayout: "() -> JSX.Element"
+
+functions:
+  operations:
+    handleToggleCollapse:
+      signature: "() -> void"
+      notes: "Toggles collapsed state and updates localStorage under 'katteyes_admin_sidebar_collapsed'."
+    setMobileOpen:
+      signature: "(boolean) -> void"
+      notes: "Controls off-canvas mobile drawer visibility."
+
+obligations:
+  - rule: >
+      Renders persistent sidebar, top header, and nested route outlet within an RTL shell.
+    tested_by: "renders sidebar, header, and nested route outlet"
+
+  - rule: >
+      Persists sidebar collapse state to localStorage when toggled.
+    tested_by: "persists sidebar collapse state in localStorage on toggle"
+
+forbidden_caller_actions:
+  - >
+      Render independent Admin navigation or headers inside nested admin pages;
+      AdminLayout provides the unified shell for all /admin routes.
+
+tests:
+  - name: "renders sidebar, header, and nested route outlet"
+    checks: >
+      Outlet child content, Katteyes brand identity, and user avatar are all mounted in the DOM.
+  - name: "persists sidebar collapse state in localStorage on toggle"
+    checks: >
+      Clicking the collapse toggle writes 'true' to localStorage.
