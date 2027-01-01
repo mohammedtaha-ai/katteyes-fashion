@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +30,15 @@ class AppServiceProvider extends ServiceProvider
             \Dedoc\Scramble\Scramble::afterOpenApiGenerated(function (\Dedoc\Scramble\Support\Generator\OpenApi $openApi) {
                 $openApi->info->title = 'Katteyes Fashion API';
                 $openApi->servers = [\Dedoc\Scramble\Support\Generator\Server::make('/api/v1')];
+
+                // Generated clients (web now, Flutter later) name functions after
+                // operationId, so derive it from method + path:
+                // GET admin/dashboard/stats -> getAdminDashboardStats.
+                foreach ($openApi->paths as $path) {
+                    foreach ($path->operations as $operation) {
+                        $operation->setOperationId(Str::camel($operation->method.' '.preg_replace('/[^A-Za-z0-9]+/', ' ', $path->path)));
+                    }
+                }
             });
         }
     }

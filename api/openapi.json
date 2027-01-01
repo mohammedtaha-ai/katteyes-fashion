@@ -17,7 +17,7 @@
     "paths": {
         "/auth/register": {
             "post": {
-                "operationId": "auth.register",
+                "operationId": "postAuthRegister",
                 "tags": [
                     "Auth"
                 ],
@@ -90,7 +90,7 @@
         },
         "/auth/login": {
             "post": {
-                "operationId": "auth.login",
+                "operationId": "postAuthLogin",
                 "tags": [
                     "Auth"
                 ],
@@ -182,7 +182,7 @@
         },
         "/auth/me": {
             "get": {
-                "operationId": "auth.me",
+                "operationId": "getAuthMe",
                 "tags": [
                     "Auth"
                 ],
@@ -221,7 +221,7 @@
         },
         "/auth/logout": {
             "post": {
-                "operationId": "auth.logout",
+                "operationId": "postAuthLogout",
                 "tags": [
                     "Auth"
                 ],
@@ -249,7 +249,7 @@
         },
         "/auth/logout-all": {
             "post": {
-                "operationId": "auth.logoutAll",
+                "operationId": "postAuthLogoutAll",
                 "tags": [
                     "Auth"
                 ],
@@ -277,7 +277,7 @@
         },
         "/categories": {
             "get": {
-                "operationId": "v1.category.index",
+                "operationId": "getCategories",
                 "tags": [
                     "Category"
                 ],
@@ -309,7 +309,7 @@
         },
         "/admin/categories": {
             "get": {
-                "operationId": "categories.index",
+                "operationId": "getAdminCategories",
                 "tags": [
                     "Category"
                 ],
@@ -459,7 +459,7 @@
                 }
             },
             "post": {
-                "operationId": "categories.store",
+                "operationId": "postAdminCategories",
                 "tags": [
                     "Category"
                 ],
@@ -503,7 +503,7 @@
         },
         "/admin/categories/{id}": {
             "get": {
-                "operationId": "categories.show",
+                "operationId": "getAdminCategoriesId",
                 "tags": [
                     "Category"
                 ],
@@ -542,7 +542,7 @@
                 }
             },
             "put": {
-                "operationId": "categories.update",
+                "operationId": "putAdminCategoriesId",
                 "tags": [
                     "Category"
                 ],
@@ -594,7 +594,7 @@
                 }
             },
             "delete": {
-                "operationId": "categories.destroy",
+                "operationId": "deleteAdminCategoriesId",
                 "tags": [
                     "Category"
                 ],
@@ -620,7 +620,7 @@
         },
         "/admin/categories/{id}/restore": {
             "post": {
-                "operationId": "category.restore",
+                "operationId": "postAdminCategoriesIdRestore",
                 "tags": [
                     "Category"
                 ],
@@ -661,7 +661,7 @@
         },
         "/admin/categories/{id}/force": {
             "delete": {
-                "operationId": "category.forceDestroy",
+                "operationId": "deleteAdminCategoriesIdForce",
                 "tags": [
                     "Category"
                 ],
@@ -687,7 +687,7 @@
         },
         "/admin/dashboard/stats": {
             "get": {
-                "operationId": "dashboard.stats",
+                "operationId": "getAdminDashboardStats",
                 "tags": [
                     "Dashboard"
                 ],
@@ -718,7 +718,7 @@
         },
         "/my/orders": {
             "get": {
-                "operationId": "myOrders.index",
+                "operationId": "getMyOrders",
                 "tags": [
                     "MyOrders"
                 ],
@@ -880,7 +880,7 @@
         },
         "/my/orders/{order_number}": {
             "get": {
-                "operationId": "myOrders.show",
+                "operationId": "getMyOrdersOrderNumber",
                 "tags": [
                     "MyOrders"
                 ],
@@ -931,7 +931,7 @@
         },
         "/orders": {
             "post": {
-                "operationId": "order.store",
+                "operationId": "postOrders",
                 "tags": [
                     "Order"
                 ],
@@ -983,7 +983,7 @@
         },
         "/orders/{order_number}": {
             "get": {
-                "operationId": "v1.order.show",
+                "operationId": "getOrdersOrderNumber",
                 "tags": [
                     "Order"
                 ],
@@ -1035,7 +1035,7 @@
         },
         "/admin/orders": {
             "get": {
-                "operationId": "order.index",
+                "operationId": "getAdminOrders",
                 "tags": [
                     "Order"
                 ],
@@ -1197,7 +1197,7 @@
         },
         "/admin/orders/{order_number}": {
             "get": {
-                "operationId": "v1.admin.order.show",
+                "operationId": "getAdminOrdersOrderNumber",
                 "tags": [
                     "Order"
                 ],
@@ -1246,7 +1246,7 @@
                 }
             },
             "patch": {
-                "operationId": "order.update",
+                "operationId": "patchAdminOrdersOrderNumber",
                 "tags": [
                     "Order"
                 ],
@@ -1313,7 +1313,7 @@
                 }
             },
             "delete": {
-                "operationId": "order.destroy",
+                "operationId": "deleteAdminOrdersOrderNumber",
                 "tags": [
                     "Order"
                 ],
@@ -1339,7 +1339,7 @@
         },
         "/products": {
             "get": {
-                "operationId": "v1.product.index",
+                "operationId": "getProducts",
                 "tags": [
                     "Product"
                 ],
@@ -1502,7 +1502,7 @@
         },
         "/products/{slug}": {
             "get": {
-                "operationId": "v1.product.show",
+                "operationId": "getProductsSlug",
                 "tags": [
                     "Product"
                 ],
@@ -1554,7 +1554,7 @@
         },
         "/admin/products": {
             "get": {
-                "operationId": "products.index",
+                "operationId": "getAdminProducts",
                 "tags": [
                     "Product"
                 ],
@@ -1714,7 +1714,7 @@
                 }
             },
             "post": {
-                "operationId": "products.store",
+                "operationId": "postAdminProducts",
                 "tags": [
                     "Product"
                 ],
@@ -1758,7 +1758,7 @@
         },
         "/admin/products/{product}": {
             "get": {
-                "operationId": "products.show",
+                "operationId": "getAdminProductsProduct",
                 "tags": [
                     "Product"
                 ],
@@ -1810,7 +1810,7 @@
                 }
             },
             "put": {
-                "operationId": "products.update",
+                "operationId": "putAdminProductsProduct",
                 "tags": [
                     "Product"
                 ],
@@ -1875,7 +1875,7 @@
                 }
             },
             "delete": {
-                "operationId": "products.destroy",
+                "operationId": "deleteAdminProductsProduct",
                 "tags": [
                     "Product"
                 ],
@@ -1901,7 +1901,7 @@
         },
         "/admin/products/{product}/restore": {
             "post": {
-                "operationId": "product.restore",
+                "operationId": "postAdminProductsProductRestore",
                 "tags": [
                     "Product"
                 ],
@@ -1955,7 +1955,7 @@
         },
         "/admin/products/{product}/force": {
             "delete": {
-                "operationId": "product.forceDestroy",
+                "operationId": "deleteAdminProductsProductForce",
                 "tags": [
                     "Product"
                 ],
@@ -1981,7 +1981,7 @@
         },
         "/admin/products/{product}/images": {
             "post": {
-                "operationId": "product.appendImages",
+                "operationId": "postAdminProductsProductImages",
                 "tags": [
                     "Product"
                 ],
@@ -2054,7 +2054,7 @@
         },
         "/admin/products/{product}/images/{image}": {
             "delete": {
-                "operationId": "product.deleteImage",
+                "operationId": "deleteAdminProductsProductImagesImage",
                 "tags": [
                     "Product"
                 ],
@@ -2107,7 +2107,7 @@
         },
         "/admin/products/{product}/images/reorder": {
             "post": {
-                "operationId": "product.reorderImages",
+                "operationId": "postAdminProductsProductImagesReorder",
                 "tags": [
                     "Product"
                 ],
