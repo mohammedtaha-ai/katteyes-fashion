@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Dashboard\DashboardStatsResource;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -17,8 +19,6 @@ class DashboardController extends Controller
 
     private const CACHE_SECONDS = 60;
 
-    private const STATUSES = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled'];
-
     private const TREND_DAYS = 30;
 
     /** Days in the sales trend are Yemen calendar days. Timestamps stay in UTC. */
@@ -26,7 +26,7 @@ class DashboardController extends Controller
 
     private const LIST_LIMIT = 5;
 
-    public function stats()
+    public function stats(): DashboardStatsResource
     {
         $data = Cache::remember(self::CACHE_KEY, self::CACHE_SECONDS, function () {
             $distribution = $this->statusDistribution();
@@ -46,7 +46,7 @@ class DashboardController extends Controller
             ];
         });
 
-        return response()->json(['data' => $data]);
+        return new DashboardStatsResource($data);
     }
 
     /** @return array<string, int> every status, zero when it has no orders */
@@ -58,8 +58,8 @@ class DashboardController extends Controller
             ->pluck('aggregate', 'status');
 
         $distribution = [];
-        foreach (self::STATUSES as $status) {
-            $distribution[$status] = (int) ($counts[$status] ?? 0);
+        foreach (OrderStatus::cases() as $status) {
+            $distribution[$status->value] = (int) ($counts[$status->value] ?? 0);
         }
 
         return $distribution;
