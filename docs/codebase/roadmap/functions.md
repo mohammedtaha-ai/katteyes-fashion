@@ -214,3 +214,7 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
 
 ### Admin Dashboard (Phase 1C)
 - `useAdminDashboardStats` → `web/src/queries/use-dashboard.ts:4` (Task 2) — generated stats query, unwrapped; labels in `adminDict.dashboard` (`web/src/locales/ar/admin.ts`)
+- `DashboardKPISection` → `web/src/components/admin/dashboard/DashboardKPISection.tsx` (Task 3) — four stat cards + new-orders badge
+- `SalesOverviewChart` → `web/src/components/admin/dashboard/SalesOverviewChart.tsx` (Task 3) — revenue area and orders line, separate axes, right-to-left time
+- `OrderStatusChart` → `web/src/components/admin/dashboard/OrderStatusChart.tsx` (Task 3) — labelled horizontal bars per status (`status.ts` holds the colours)
+- `formatDay/formatDateTime/formatCount` → `web/src/components/admin/dashboard/format.ts` (Task 3) — calendar days unshifted, times in Asia/Aden
