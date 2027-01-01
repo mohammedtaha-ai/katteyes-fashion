@@ -190,6 +190,13 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
   - Table with status filter (new/confirmed/shipped/delivered/cancelled); row → /admin/orders/:number
 - `AdminOrderDetailPage` → `web/src/pages/admin/AdminOrderDetailPage.tsx` (Task 8.7)
   - Customer info + items table + status <select> wired to useUpdateOrderStatus
+- `adminDict` → `web/src/locales/admin.ts:4` (Task 1) — typed localization dictionary for admin portal (re-exported from `ar/admin.ts`)
+- `adminNavGroups` → `web/src/components/admin/admin-nav.config.ts:24` (Task 1) — hierarchical navigation groups sourcing labels from `adminDict`
+- `getAdminBreadcrumbs` → `web/src/components/admin/admin-nav.config.ts:51` (Task 1) — dynamic breadcrumb resolver for admin routes
+- `AdminSidebar` → `web/src/components/admin/AdminSidebar.tsx:21` (Task 2) — collapsible admin sidebar with brand mark, toggle button, and semantic tokens
+- `AdminSidebarNavContent` → `web/src/components/admin/AdminSidebar.tsx:82` (Task 2) — reusable admin navigation content with tooltips in collapsed mode
+- `AdminHeader` → `web/src/components/admin/AdminHeader.tsx:29` (Task 3) — top navigation bar with dynamic breadcrumbs, quick search shortcut, mobile toggle, and user profile dropdown with logout
+- `AdminLayout` → `web/src/components/layout/AdminLayout.tsx:12` (Task 4) — unified responsive administration shell coordinating collapsible AdminSidebar, AdminHeader, off-canvas mobile drawer (Sheet), and nested route Outlet
 
 ### Pages
 - `HomePage` → `web/src/pages/storefront/HomePage.tsx` (Task 8.1) — hero banner (assets/hero.png), debounced search (300ms), CategoryTabs, ProductGrid fed by `useProducts({category, q})`

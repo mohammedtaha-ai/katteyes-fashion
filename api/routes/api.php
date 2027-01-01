@@ -4,9 +4,6 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 
-RateLimiter::for('auth', function ($request) {
-    return Limit::perMinute(60)->by($request->ip());
-});
 
 Route::middleware('throttle:auth')->group(function () {
     // public, rate-limited (spec §5.8)
@@ -51,4 +48,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get   ('orders/{order_number}', [\App\Http\Controllers\Api\V1\Admin\OrderController::class, 'show']);
     Route::patch ('orders/{order_number}', [\App\Http\Controllers\Api\V1\Admin\OrderController::class, 'update']);
     Route::delete('orders/{order_number}', [\App\Http\Controllers\Api\V1\Admin\OrderController::class, 'destroy']);
+
+    Route::get('dashboard/stats', [\App\Http\Controllers\Api\V1\Admin\DashboardController::class, 'stats']);
 });
