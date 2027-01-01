@@ -161,6 +161,13 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
   - useMutation → authApi.register → onSuccess: setAuth + navigate('/', replace)
   - 4 fields: name + email + password + confirm (+ password_confirmation)
 
+### API code generation
+- **Rule:** frontend endpoints, types and query hooks are generated from the backend, never handwritten. After changing a route, request, resource or response, run `bash scripts/generate-api.sh` (api and web containers up) and commit the result. CI fails when either output is stale.
+- `OpenApiSpecTest` → `api/tests/Feature/OpenApiSpecTest.php` — writes/checks `api/openapi.json` (dedoc/scramble, operationId = method + path); Flutter uses the same file
+- `generate-api.sh` → `scripts/generate-api.sh` — spec, then Kubb (`web/kubb.config.ts`) output in `web/src/api/generated/`
+- `client` → `web/src/api/http.ts` — request function for generated code; goes through `apiClient`
+- Existing products/orders/categories/auth modules in `web/src/api/*.api.ts` are still handwritten (not migrated yet)
+
 ### Queries
 - `useOrder(orderNumber)` → `web/src/queries/use-orders.ts` (Task 8.4) — single order fetch via ordersApi.show(orderNumber, email?); enabled when orderNumber truthy
 - `useMyOrder(orderNumber)` → `web/src/queries/use-orders.ts` — authenticated customer order detail

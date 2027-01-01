@@ -1,0 +1,4 @@
+# Generated API artefacts (scripts/generate-api.sh) stay LF on every platform.
+api/openapi.json            text eol=lf
+web/src/api/generated/**    text eol=lf
+scripts/generate-api.sh     text eol=lf

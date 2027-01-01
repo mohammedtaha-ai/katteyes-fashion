@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint --ignore-pattern \"src/api/generated/**\"",
     "preview": "vite preview",
+    "generate:api": "DO_NOT_TRACK=1 kubb generate",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -36,6 +37,12 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@kubb/cli": "4.39.3",
+    "@kubb/core": "4.39.3",
+    "@kubb/plugin-client": "4.39.3",
+    "@kubb/plugin-oas": "4.39.3",
+    "@kubb/plugin-react-query": "4.39.3",
+    "@kubb/plugin-ts": "4.39.3",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
@@ -53,5 +60,10 @@
     "vite": "^8.3.0",
     "vitest": "^4.1.11",
     "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "@kubb/react-fabric": {
+      "ws": "^8.23.4"
+    }
   }
 }
