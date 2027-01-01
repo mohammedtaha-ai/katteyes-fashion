@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2027-01-01-mobile-app-design.md`. Mockup source of truth for layout: https://claude.ai/artifact/JnPUMNGhoQ6t6tdwQUy7cA
 
-**Prerequisite:** Admin Phase 1C is merged to `main`. It adds `api/openapi.json`, `scripts/generate-api.sh` and the CI drift check used here. Branch from that `main` as `feature/mobile-app-v1`.
+**Branch:** the user chose to build this on `feature/admin-phase-1c-dashboard`, together with Admin Phase 1C, which provides `api/openapi.json`, `scripts/generate-api.sh` and the CI drift check used here. Do not create another branch or worktree.
 
 ## Global Constraints
 
