@@ -33,6 +33,8 @@ jobs:
           path: ~/.cache/composer
           key: composer-${{ hashFiles('api/composer.lock') }}
           restore-keys: composer-
+      # These directories are not tracked in git; docker/api.Dockerfile also creates them at startup.
+      - run: mkdir -p bootstrap/cache storage/logs storage/framework/cache storage/framework/sessions storage/framework/views
       - run: cp .env.example .env
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: php artisan key:generate
