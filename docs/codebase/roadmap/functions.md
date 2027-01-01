@@ -218,3 +218,5 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
 - `SalesOverviewChart` → `web/src/components/admin/dashboard/SalesOverviewChart.tsx` (Task 3) — revenue area and orders line, separate axes, right-to-left time
 - `OrderStatusChart` → `web/src/components/admin/dashboard/OrderStatusChart.tsx` (Task 3) — labelled horizontal bars per status (`status.ts` holds the colours)
 - `formatDay/formatDateTime/formatCount` → `web/src/components/admin/dashboard/format.ts` (Task 3) — calendar days unshifted, times in Asia/Aden
+- `TopProductsWidget` → `web/src/components/admin/dashboard/TopProductsWidget.tsx` (Task 4) — ranked top sellers
+- `RecentOrdersTable` → `web/src/components/admin/dashboard/RecentOrdersTable.tsx` (Task 4) — latest orders with status badges and `/admin/orders/:orderNumber` links
