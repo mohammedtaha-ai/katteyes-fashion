@@ -18,7 +18,7 @@ class DashboardStatsTest extends TestCase
 
     private const URL = '/api/v1/admin/dashboard/stats';
 
-    private const CACHE_KEY = 'admin.dashboard.stats.v2';
+    private const CACHE_KEY = 'admin.dashboard.stats.v3';
 
     protected function setUp(): void
     {
@@ -101,9 +101,9 @@ class DashboardStatsTest extends TestCase
 
     public function test_sales_trend_covers_last_30_days_zero_filled_and_oldest_first(): void
     {
-        $this->order('new', 100, '2026-09-10 23:59:59');       // one second before the window
-        $this->order('new', 200, '2026-09-11 00:00:00');       // first day of the window
-        $this->order('confirmed', 300, '2026-10-10 00:00:00'); // today
+        $this->order('new', 100, '2026-09-10 20:59:59');       // one second before the window (Aden 09-10)
+        $this->order('new', 200, '2026-09-10 21:00:00');       // first second of the window (Aden 09-11)
+        $this->order('confirmed', 300, '2026-10-09 21:00:00'); // today in Yemen
         $this->order('new', 50.5, '2026-10-10 14:00:00');      // today
         $this->order('cancelled', 999, '2026-10-10 12:00:00'); // counted as order, not revenue
 
@@ -128,6 +128,43 @@ class DashboardStatsTest extends TestCase
         $this->assertEquals(350.5, $trend[29]['revenue']);
         $this->assertSame(3, $trend[29]['orders']);
         $this->assertEquals(550.5, array_sum(array_column($trend, 'revenue')));
+    }
+
+    public function test_sales_trend_splits_days_at_yemen_midnight(): void
+    {
+        $this->order('new', 10, '2026-10-08 20:59:59');       // 23:59:59 on 10-08 in Yemen
+        $this->order('new', 20, '2026-10-08 21:00:00');       // 00:00:00 on 10-09 in Yemen
+        $this->order('cancelled', 40, '2026-10-08 21:00:00'); // counted, no revenue
+
+        $this->actingAsAdmin();
+
+        $trend = collect($this->getJson(self::URL)->assertOk()->json('data.sales_trend'))->keyBy('date');
+
+        $this->assertEquals(10, $trend['2026-10-08']['revenue']);
+        $this->assertSame(1, $trend['2026-10-08']['orders']);
+        $this->assertEquals(20, $trend['2026-10-09']['revenue']);
+        $this->assertSame(2, $trend['2026-10-09']['orders']);
+    }
+
+    public function test_sales_trend_today_is_the_yemen_date_after_21_utc(): void
+    {
+        $this->travelTo('2026-10-10 21:30:00'); // 00:30 on 10-11 in Yemen
+
+        $this->order('new', 100, '2026-09-11 20:59:59'); // Aden 09-11, just outside the window
+        $this->order('new', 200, '2026-09-11 21:00:00'); // Aden 09-12, first day
+        $this->order('new', 300, '2026-10-10 21:15:00'); // Aden 10-11, today
+
+        $this->actingAsAdmin();
+
+        $trend = $this->getJson(self::URL)->assertOk()->json('data.sales_trend');
+
+        $this->assertCount(30, $trend);
+        $this->assertSame('2026-09-12', $trend[0]['date']);
+        $this->assertSame('2026-10-11', $trend[29]['date']);
+        $this->assertEquals(200, $trend[0]['revenue']);
+        $this->assertEquals(300, $trend[29]['revenue']);
+        $this->assertSame(1, $trend[29]['orders']);
+        $this->assertEquals(500, array_sum(array_column($trend, 'revenue')));
     }
 
     public function test_top_products_ranks_five_by_quantity_excluding_cancelled(): void

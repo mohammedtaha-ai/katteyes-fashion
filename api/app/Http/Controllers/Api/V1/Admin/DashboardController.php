@@ -8,17 +8,21 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     /** Bump the version whenever the cached shape changes. */
-    private const CACHE_KEY = 'admin.dashboard.stats.v2';
+    private const CACHE_KEY = 'admin.dashboard.stats.v3';
 
     private const CACHE_SECONDS = 60;
 
     private const STATUSES = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
     private const TREND_DAYS = 30;
+
+    /** Days in the sales trend are Yemen calendar days. Timestamps stay in UTC. */
+    private const BUSINESS_TIMEZONE = 'Asia/Aden';
 
     private const LIST_LIMIT = 5;
 
@@ -62,19 +66,21 @@ class DashboardController extends Controller
     }
 
     /**
-     * One entry per day, oldest first, ending today. `orders` counts every order
-     * placed that day; `revenue` leaves out cancelled ones.
+     * One entry per Yemen calendar day, oldest first, ending today. `orders`
+     * counts every order placed that day; `revenue` leaves out cancelled ones.
      */
     private function salesTrend(): array
     {
-        $start = now()->subDays(self::TREND_DAYS - 1)->startOfDay();
+        $today = now(self::BUSINESS_TIMEZONE)->startOfDay();
+        $start = $today->copy()->subDays(self::TREND_DAYS - 1);
+        $day = $this->localDateSql($today->utcOffset());
 
         $days = Order::query()
-            ->selectRaw('DATE(created_at) as day')
+            ->selectRaw("{$day} as day")
             ->selectRaw("SUM(CASE WHEN status != 'cancelled' THEN total ELSE 0 END) as revenue")
             ->selectRaw('COUNT(*) as orders')
-            ->whereBetween('created_at', [$start, now()->endOfDay()])
-            ->groupByRaw('DATE(created_at)')
+            ->whereBetween('created_at', [$start->copy()->utc(), $today->copy()->endOfDay()->utc()])
+            ->groupByRaw($day)
             ->toBase()
             ->get()
             ->keyBy('day');
@@ -90,6 +96,17 @@ class DashboardController extends Controller
         }
 
         return $trend;
+    }
+
+    /**
+     * SQL for the local date of `created_at`. A fixed offset (Yemen has no DST)
+     * avoids depending on MySQL's timezone tables.
+     */
+    private function localDateSql(int $offsetMinutes): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "DATE(created_at, '{$offsetMinutes} minutes')"
+            : "DATE(created_at + INTERVAL {$offsetMinutes} MINUTE)";
     }
 
     /**

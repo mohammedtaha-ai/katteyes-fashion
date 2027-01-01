@@ -33,7 +33,7 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
 - `OrderController (admin) → api/app/Http/Controllers/Api/V1/Admin/OrderController.php — index/show/update`
 - `OrderController (public) → api/app/Http/Controllers/Api/V1/OrderController.php — store + show (with email verification)`
 - `MyOrderController → api/app/Http/Controllers/Api/V1/MyOrderController.php — authenticated user orders`
-- `DashboardController@stats` → `api/app/Http/Controllers/Api/V1/Admin/DashboardController.php:25` (Phase 1C Task 1) — KPIs, 30-day sales trend, status distribution, top 5 products, latest 5 orders; cached 60s under `admin.dashboard.stats.v2`
+- `DashboardController@stats` → `api/app/Http/Controllers/Api/V1/Admin/DashboardController.php:25` (Phase 1C Task 1) — KPIs, 30-day sales trend, status distribution, top 5 products, latest 5 orders; cached 60s under `admin.dashboard.stats.v3`
 
 ### Resources
 - `UserResource → api/app/Http/Resources/UserResource.php`
