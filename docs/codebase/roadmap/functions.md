@@ -211,3 +211,6 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
 - `useDebounced(value, ms=300)` inline hook in HomePage
 - `CheckoutPage` → `web/src/pages/storefront/CheckoutPage.tsx` (Task 8.4) — order form (see Checkout UI)
 - `OrderConfirmedPage` → `web/src/pages/storefront/OrderConfirmedPage.tsx` (Task 8.4) — confirmation screen + WhatsApp deep-link
+
+### Admin Dashboard (Phase 1C)
+- `useAdminDashboardStats` → `web/src/queries/use-dashboard.ts:4` (Task 2) — generated stats query, unwrapped; labels in `adminDict.dashboard` (`web/src/locales/ar/admin.ts`)

@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw'
+import { sampleDashboardStats } from '../fixtures/dashboard'
 
 const API = '*/api/v1'
 
@@ -84,6 +85,10 @@ export const handlers = [
     HttpResponse.json({ data: [sampleOrder] })),
   http.get(`${API}/my/orders/:orderNumber`, () =>
     HttpResponse.json({ data: sampleOrder })),
+
+  // ---- admin dashboard ----
+  http.get(`${API}/admin/dashboard/stats`, () =>
+    HttpResponse.json({ data: sampleDashboardStats })),
 
   // ---- admin categories ----
   http.get(`${API}/admin/categories`, () =>
