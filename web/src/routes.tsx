@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { RequireAuth } from '@/components/auth/RequireAuth'
 import { StorefrontLayout } from '@/components/layout/StorefrontLayout'
 import { AdminLayout } from '@/components/layout/AdminLayout'
@@ -10,6 +10,7 @@ import { OrderConfirmedPage } from '@/pages/storefront/OrderConfirmedPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { MyOrdersPage } from '@/pages/account/MyOrdersPage'
+import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
 import { AdminProductsPage } from '@/pages/admin/AdminProductsPage'
 import { AdminProductEditPage } from '@/pages/admin/AdminProductEditPage'
 import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage'
@@ -34,7 +35,7 @@ export function AppRoutes() {
           </RequireAuth>
         }
       >
-        <Route index element={<Navigate to="/admin/products" replace />} />
+        <Route index element={<AdminDashboardPage />} />
         <Route path="products" element={<AdminProductsPage />} />
         <Route
           path="products/new"

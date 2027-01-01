@@ -220,3 +220,4 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
 - `formatDay/formatDateTime/formatCount` → `web/src/components/admin/dashboard/format.ts` (Task 3) — calendar days unshifted, times in Asia/Aden
 - `TopProductsWidget` → `web/src/components/admin/dashboard/TopProductsWidget.tsx` (Task 4) — ranked top sellers
 - `RecentOrdersTable` → `web/src/components/admin/dashboard/RecentOrdersTable.tsx` (Task 4) — latest orders with status badges and `/admin/orders/:orderNumber` links
+- `AdminDashboardPage` → `web/src/pages/admin/AdminDashboardPage.tsx` (Task 5) — `/admin` index (was a redirect to products); skeleton, error with retry, refresh
