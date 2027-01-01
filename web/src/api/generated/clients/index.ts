@@ -4,6 +4,7 @@ export { deleteAdminOrdersOrderNumber } from "./deleteAdminOrdersOrderNumber.ts"
 export { deleteAdminProductsProduct } from "./deleteAdminProductsProduct.ts";
 export { deleteAdminProductsProductForce } from "./deleteAdminProductsProductForce.ts";
 export { deleteAdminProductsProductImagesImage } from "./deleteAdminProductsProductImagesImage.ts";
+export { deleteAuthAccount } from "./deleteAuthAccount.ts";
 export { getAdminCategories } from "./getAdminCategories.ts";
 export { getAdminCategoriesId } from "./getAdminCategoriesId.ts";
 export { getAdminDashboardStats } from "./getAdminDashboardStats.ts";

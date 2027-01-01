@@ -5,6 +5,32 @@
 
 import type { ProductResource } from "./ProductResource.ts";
 
+export const getAdminProductsQueryParamsStatusEnum = {
+    active: "active",
+    inactive: "inactive"
+} as const;
+
+export type GetAdminProductsQueryParamsStatusEnumKey = (typeof getAdminProductsQueryParamsStatusEnum)[keyof typeof getAdminProductsQueryParamsStatusEnum];
+
+export type GetAdminProductsQueryParams = {
+    /**
+     * @type string | undefined
+    */
+    status?: GetAdminProductsQueryParamsStatusEnumKey;
+    /**
+     * @type string | undefined
+    */
+    category?: string;
+    /**
+     * @type string | undefined
+    */
+    q?: string;
+    /**
+     * @type integer | undefined
+    */
+    page?: number;
+};
+
 /**
  * @description Paginated set of `ProductResource`
 */
@@ -112,5 +138,6 @@ export type GetAdminProductsQueryResponse = GetAdminProducts200;
 
 export type GetAdminProductsQuery = {
     Response: GetAdminProducts200;
+    QueryParams: GetAdminProductsQueryParams;
     Errors: GetAdminProducts401;
 };

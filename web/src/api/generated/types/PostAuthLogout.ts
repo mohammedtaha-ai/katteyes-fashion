@@ -7,7 +7,7 @@
 /**
  * @description No content
 */
-export type PostAuthLogout204 = string[];
+export type PostAuthLogout204 = any;
 
 /**
  * @description Unauthenticated

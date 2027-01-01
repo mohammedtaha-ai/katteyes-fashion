@@ -3,24 +3,24 @@
 * Do not edit manually.
 */
 
-import type { GetMyOrdersQueryResponse, GetMyOrders401 } from "../types/GetMyOrders.ts";
+import type { GetMyOrdersQueryResponse, GetMyOrdersQueryParams, GetMyOrders401 } from "../types/GetMyOrders.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { getMyOrders } from "../clients/getMyOrders.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-export const getMyOrdersQueryKey = () => [{ url: '/my/orders' }] as const
+export const getMyOrdersQueryKey = (params?: GetMyOrdersQueryParams) => [{ url: '/my/orders' }, ...(params ? [params] : [])] as const
 
 export type GetMyOrdersQueryKey = ReturnType<typeof getMyOrdersQueryKey>
 
-export function getMyOrdersQueryOptions(config: Partial<RequestConfig> & { client?: Client } = {}) {
+export function getMyOrdersQueryOptions(params?: GetMyOrdersQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
-        const queryKey = getMyOrdersQueryKey()
+        const queryKey = getMyOrdersQueryKey(params)
         return queryOptions<GetMyOrdersQueryResponse, ResponseErrorConfig<GetMyOrders401>, GetMyOrdersQueryResponse, typeof queryKey>({
          
          queryKey,
          queryFn: async ({ signal }) => {
-            return getMyOrders({ ...config, signal: config.signal ?? signal })
+            return getMyOrders(params, { ...config, signal: config.signal ?? signal })
          },
         })
 
@@ -29,7 +29,7 @@ export function getMyOrdersQueryOptions(config: Partial<RequestConfig> & { clien
 /**
  * {@link /my/orders}
  */
-export function useGetMyOrders<TData = GetMyOrdersQueryResponse, TQueryData = GetMyOrdersQueryResponse, TQueryKey extends QueryKey = GetMyOrdersQueryKey>(options: 
+export function useGetMyOrders<TData = GetMyOrdersQueryResponse, TQueryData = GetMyOrdersQueryResponse, TQueryKey extends QueryKey = GetMyOrdersQueryKey>(params?: GetMyOrdersQueryParams, options: 
 {
   query?: Partial<QueryObserverOptions<GetMyOrdersQueryResponse, ResponseErrorConfig<GetMyOrders401>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
@@ -38,11 +38,11 @@ export function useGetMyOrders<TData = GetMyOrdersQueryResponse, TQueryData = Ge
 
          const { query: queryConfig = {}, client: config = {} } = options ?? {}
          const { client: queryClient, ...resolvedOptions } = queryConfig
-         const queryKey = resolvedOptions?.queryKey ?? getMyOrdersQueryKey()
+         const queryKey = resolvedOptions?.queryKey ?? getMyOrdersQueryKey(params)
          
 
          const query = useQuery({
-          ...getMyOrdersQueryOptions(config),
+          ...getMyOrdersQueryOptions(params, config),
           ...resolvedOptions,
           queryKey,
          } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetMyOrders401>> & { queryKey: TQueryKey }

@@ -26,6 +26,10 @@ class ProductController extends Controller
             });
         }
 
+        if ($request->query('sort') === 'newest') {
+            $q->orderByDesc('created_at')->orderByDesc('id');
+        }
+
         return ProductResource::collection($q->paginate(12));
     }
 

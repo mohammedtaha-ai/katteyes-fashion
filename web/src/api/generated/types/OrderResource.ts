@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { OrderStatus } from "./OrderStatus.ts";
 
 /**
  * OrderResource
@@ -13,9 +14,10 @@ export type OrderResource = {
     */
     order_number: string;
     /**
+     * @description Mirrors the orders.status column.\n
      * @type string
     */
-    status: string;
+    status: OrderStatus;
     /**
      * @type string
     */
@@ -49,7 +51,7 @@ export type OrderResource = {
     */
     whatsapp_link: string;
     /**
-     * @type string
+     * @type string, date-time
     */
     created_at: string;
     /**

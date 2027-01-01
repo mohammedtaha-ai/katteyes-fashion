@@ -3,24 +3,24 @@
 * Do not edit manually.
 */
 
-import type { GetAdminCategoriesQueryResponse, GetAdminCategories401 } from "../types/GetAdminCategories.ts";
+import type { GetAdminCategoriesQueryResponse, GetAdminCategoriesQueryParams, GetAdminCategories401 } from "../types/GetAdminCategories.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { getAdminCategories } from "../clients/getAdminCategories.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-export const getAdminCategoriesQueryKey = () => [{ url: '/admin/categories' }] as const
+export const getAdminCategoriesQueryKey = (params?: GetAdminCategoriesQueryParams) => [{ url: '/admin/categories' }, ...(params ? [params] : [])] as const
 
 export type GetAdminCategoriesQueryKey = ReturnType<typeof getAdminCategoriesQueryKey>
 
-export function getAdminCategoriesQueryOptions(config: Partial<RequestConfig> & { client?: Client } = {}) {
+export function getAdminCategoriesQueryOptions(params?: GetAdminCategoriesQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
-        const queryKey = getAdminCategoriesQueryKey()
+        const queryKey = getAdminCategoriesQueryKey(params)
         return queryOptions<GetAdminCategoriesQueryResponse, ResponseErrorConfig<GetAdminCategories401>, GetAdminCategoriesQueryResponse, typeof queryKey>({
          
          queryKey,
          queryFn: async ({ signal }) => {
-            return getAdminCategories({ ...config, signal: config.signal ?? signal })
+            return getAdminCategories(params, { ...config, signal: config.signal ?? signal })
          },
         })
 
@@ -29,7 +29,7 @@ export function getAdminCategoriesQueryOptions(config: Partial<RequestConfig> & 
 /**
  * {@link /admin/categories}
  */
-export function useGetAdminCategories<TData = GetAdminCategoriesQueryResponse, TQueryData = GetAdminCategoriesQueryResponse, TQueryKey extends QueryKey = GetAdminCategoriesQueryKey>(options: 
+export function useGetAdminCategories<TData = GetAdminCategoriesQueryResponse, TQueryData = GetAdminCategoriesQueryResponse, TQueryKey extends QueryKey = GetAdminCategoriesQueryKey>(params?: GetAdminCategoriesQueryParams, options: 
 {
   query?: Partial<QueryObserverOptions<GetAdminCategoriesQueryResponse, ResponseErrorConfig<GetAdminCategories401>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
@@ -38,11 +38,11 @@ export function useGetAdminCategories<TData = GetAdminCategoriesQueryResponse, T
 
          const { query: queryConfig = {}, client: config = {} } = options ?? {}
          const { client: queryClient, ...resolvedOptions } = queryConfig
-         const queryKey = resolvedOptions?.queryKey ?? getAdminCategoriesQueryKey()
+         const queryKey = resolvedOptions?.queryKey ?? getAdminCategoriesQueryKey(params)
          
 
          const query = useQuery({
-          ...getAdminCategoriesQueryOptions(config),
+          ...getAdminCategoriesQueryOptions(params, config),
           ...resolvedOptions,
           queryKey,
          } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetAdminCategories401>> & { queryKey: TQueryKey }

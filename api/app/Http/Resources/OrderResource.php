@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\OrderStatus;
 use App\Services\WhatsAppMessageBuilder;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +16,7 @@ class OrderResource extends JsonResource
 
         return [
             'order_number'      => $this->order_number,
+            /** @var OrderStatus */
             'status'            => $this->status,
             'customer_name'     => $this->customer_name,
             'customer_email'    => $this->customer_email,
@@ -24,6 +26,11 @@ class OrderResource extends JsonResource
             'total'             => (float) $this->total,
             'currency'          => $this->currency,
             'whatsapp_link'     => $whatsappLink,
+            /**
+             * @var string
+             *
+             * @format date-time
+             */
             'created_at'        => optional($this->created_at)->toIso8601String(),
             'items'             => $this->whenLoaded('items', fn () =>
                 $this->items->map(fn ($it) => [

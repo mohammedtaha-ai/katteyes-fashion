@@ -3,7 +3,7 @@
 * Do not edit manually.
 */
 
-import type { PostOrdersMutationRequest, PostOrdersMutationResponse, PostOrders422 } from "../types/PostOrders.ts";
+import type { PostOrdersMutationRequest, PostOrdersMutationResponse, PostOrders401, PostOrders422 } from "../types/PostOrders.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
 import { postOrders } from "../clients/postOrders.ts";
@@ -16,7 +16,7 @@ export type PostOrdersMutationKey = ReturnType<typeof postOrdersMutationKey>
 export function postOrdersMutationOptions<TContext = unknown>(config: Partial<RequestConfig<PostOrdersMutationRequest>> & { client?: Client } = {}) {
 
         const mutationKey = postOrdersMutationKey()
-        return mutationOptions<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders422>, {data: PostOrdersMutationRequest}, TContext>({
+        return mutationOptions<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders401 | PostOrders422>, {data: PostOrdersMutationRequest}, TContext>({
           mutationKey,
           mutationFn: async({ data }) => {
             return postOrders(data, config)
@@ -30,7 +30,7 @@ export function postOrdersMutationOptions<TContext = unknown>(config: Partial<Re
  */
 export function usePostOrders<TContext>(options: 
 {
-  mutation?: UseMutationOptions<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders422>, {data: PostOrdersMutationRequest}, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders401 | PostOrders422>, {data: PostOrdersMutationRequest}, TContext> & { client?: QueryClient },
   client?: Partial<RequestConfig<PostOrdersMutationRequest>> & { client?: Client },
 }
  = {}) {
@@ -39,13 +39,13 @@ export function usePostOrders<TContext>(options:
           const { client: queryClient, ...mutationOptions } = mutation;
           const mutationKey = mutationOptions.mutationKey ?? postOrdersMutationKey()
 
-          const baseOptions = postOrdersMutationOptions(config) as UseMutationOptions<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders422>, {data: PostOrdersMutationRequest}, TContext>
+          const baseOptions = postOrdersMutationOptions(config) as UseMutationOptions<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders401 | PostOrders422>, {data: PostOrdersMutationRequest}, TContext>
           
 
-          return useMutation<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders422>, {data: PostOrdersMutationRequest}, TContext>({
+          return useMutation<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders401 | PostOrders422>, {data: PostOrdersMutationRequest}, TContext>({
             ...baseOptions,
             mutationKey,
             ...mutationOptions,
-          }, queryClient) as UseMutationResult<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders422>, {data: PostOrdersMutationRequest}, TContext>
+          }, queryClient) as UseMutationResult<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders401 | PostOrders422>, {data: PostOrdersMutationRequest}, TContext>
       
 }

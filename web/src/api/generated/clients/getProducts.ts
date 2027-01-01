@@ -4,7 +4,7 @@
 */
 
 import fetch from "@/api/http";
-import type { GetProductsQueryResponse } from "../types/GetProducts.ts";
+import type { GetProductsQueryResponse, GetProductsQueryParams } from "../types/GetProducts.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 
 function getGetProductsUrl() {
@@ -15,11 +15,11 @@ function getGetProductsUrl() {
 /**
  * {@link /products}
  */
-export async function getProducts(config: Partial<RequestConfig> & { client?: Client } = {}) {
+export async function getProducts(params?: GetProductsQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
   const { client: request = fetch, ...requestConfig } = config
 
 
 
-  const res = await request<GetProductsQueryResponse, ResponseErrorConfig<Error>, unknown>({ method : "GET", url : getGetProductsUrl().url.toString(), ... requestConfig })
+  const res = await request<GetProductsQueryResponse, ResponseErrorConfig<Error>, unknown>({ method : "GET", url : getGetProductsUrl().url.toString(), params, ... requestConfig })
   return res.data
 }

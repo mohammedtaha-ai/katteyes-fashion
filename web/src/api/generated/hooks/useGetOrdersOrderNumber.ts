@@ -3,24 +3,24 @@
 * Do not edit manually.
 */
 
-import type { GetOrdersOrderNumberQueryResponse, GetOrdersOrderNumberPathParams, GetOrdersOrderNumber404 } from "../types/GetOrdersOrderNumber.ts";
+import type { GetOrdersOrderNumberQueryResponse, GetOrdersOrderNumberPathParams, GetOrdersOrderNumberQueryParams, GetOrdersOrderNumber401, GetOrdersOrderNumber404 } from "../types/GetOrdersOrderNumber.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { getOrdersOrderNumber } from "../clients/getOrdersOrderNumber.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-export const getOrdersOrderNumberQueryKey = (order_number: GetOrdersOrderNumberPathParams["order_number"] | undefined) => [{ url: '/orders/:order_number', params: {order_number:order_number} }] as const
+export const getOrdersOrderNumberQueryKey = (order_number: GetOrdersOrderNumberPathParams["order_number"] | undefined, params?: GetOrdersOrderNumberQueryParams) => [{ url: '/orders/:order_number', params: {order_number:order_number} }, ...(params ? [params] : [])] as const
 
 export type GetOrdersOrderNumberQueryKey = ReturnType<typeof getOrdersOrderNumberQueryKey>
 
-export function getOrdersOrderNumberQueryOptions(order_number: GetOrdersOrderNumberPathParams["order_number"] | undefined, config: Partial<RequestConfig> & { client?: Client } = {}) {
+export function getOrdersOrderNumberQueryOptions(order_number: GetOrdersOrderNumberPathParams["order_number"] | undefined, params?: GetOrdersOrderNumberQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
-        const queryKey = getOrdersOrderNumberQueryKey(order_number)
-        return queryOptions<GetOrdersOrderNumberQueryResponse, ResponseErrorConfig<GetOrdersOrderNumber404>, GetOrdersOrderNumberQueryResponse, typeof queryKey>({
+        const queryKey = getOrdersOrderNumberQueryKey(order_number, params)
+        return queryOptions<GetOrdersOrderNumberQueryResponse, ResponseErrorConfig<GetOrdersOrderNumber401 | GetOrdersOrderNumber404>, GetOrdersOrderNumberQueryResponse, typeof queryKey>({
          enabled: !!(order_number),
          queryKey,
          queryFn: async ({ signal }) => {
-            return getOrdersOrderNumber(order_number!, { ...config, signal: config.signal ?? signal })
+            return getOrdersOrderNumber(order_number!, params, { ...config, signal: config.signal ?? signal })
          },
         })
 
@@ -29,23 +29,23 @@ export function getOrdersOrderNumberQueryOptions(order_number: GetOrdersOrderNum
 /**
  * {@link /orders/:order_number}
  */
-export function useGetOrdersOrderNumber<TData = GetOrdersOrderNumberQueryResponse, TQueryData = GetOrdersOrderNumberQueryResponse, TQueryKey extends QueryKey = GetOrdersOrderNumberQueryKey>(order_number: GetOrdersOrderNumberPathParams["order_number"] | undefined, options: 
+export function useGetOrdersOrderNumber<TData = GetOrdersOrderNumberQueryResponse, TQueryData = GetOrdersOrderNumberQueryResponse, TQueryKey extends QueryKey = GetOrdersOrderNumberQueryKey>(order_number: GetOrdersOrderNumberPathParams["order_number"] | undefined, params?: GetOrdersOrderNumberQueryParams, options: 
 {
-  query?: Partial<QueryObserverOptions<GetOrdersOrderNumberQueryResponse, ResponseErrorConfig<GetOrdersOrderNumber404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetOrdersOrderNumberQueryResponse, ResponseErrorConfig<GetOrdersOrderNumber401 | GetOrdersOrderNumber404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
 }
  = {}) {
 
          const { query: queryConfig = {}, client: config = {} } = options ?? {}
          const { client: queryClient, ...resolvedOptions } = queryConfig
-         const queryKey = resolvedOptions?.queryKey ?? getOrdersOrderNumberQueryKey(order_number)
+         const queryKey = resolvedOptions?.queryKey ?? getOrdersOrderNumberQueryKey(order_number, params)
          
 
          const query = useQuery({
-          ...getOrdersOrderNumberQueryOptions(order_number, config),
+          ...getOrdersOrderNumberQueryOptions(order_number, params, config),
           ...resolvedOptions,
           queryKey,
-         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetOrdersOrderNumber404>> & { queryKey: TQueryKey }
+         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetOrdersOrderNumber401 | GetOrdersOrderNumber404>> & { queryKey: TQueryKey }
 
          query.queryKey = queryKey as TQueryKey
 

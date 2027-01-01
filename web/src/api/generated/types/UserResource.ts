@@ -4,6 +4,13 @@
 */
 
 
+export const userResourceRoleEnum = {
+    admin: "admin",
+    customer: "customer"
+} as const;
+
+export type UserResourceRoleEnumKey = (typeof userResourceRoleEnum)[keyof typeof userResourceRoleEnum];
+
 /**
  * UserResource
 */
@@ -23,5 +30,5 @@ export type UserResource = {
     /**
      * @type string
     */
-    role: string;
+    role: UserResourceRoleEnumKey;
 };

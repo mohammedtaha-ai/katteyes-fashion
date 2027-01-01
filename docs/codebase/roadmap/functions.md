@@ -221,3 +221,11 @@ This file is the cross-agent knowledge base. Every task appends `ClassName::meth
 - `TopProductsWidget` → `web/src/components/admin/dashboard/TopProductsWidget.tsx` (Task 4) — ranked top sellers
 - `RecentOrdersTable` → `web/src/components/admin/dashboard/RecentOrdersTable.tsx` (Task 4) — latest orders with status badges and `/admin/orders/:orderNumber` links
 - `AdminDashboardPage` → `web/src/pages/admin/AdminDashboardPage.tsx` (Task 5) — `/admin` index (was a redirect to products); skeleton, error with retry, refresh
+
+### Mobile app backend support (mobile v1, Task 1)
+- `OptionalSanctumAuth` → `api/app/Http/Middleware/OptionalSanctumAuth.php` — public order routes honour a bearer token; an invalid one is 401, never a guest order
+- `CreateOrderAction::execute` → `api/app/Actions/CreateOrderAction.php` — optional `client_reference` returns the stored order to its owner (race-safe); inactive products rejected
+- `ProductController@index` → `api/app/Http/Controllers/Api/V1/ProductController.php` — `?sort=newest`
+- `PublicCategoryResource` → `api/app/Http/Resources/PublicCategoryResource.php` — `image_url` from the newest active product, one query
+- `AuthController@destroyAccount` → `api/app/Http/Controllers/Api/V1/AuthController.php` — `DELETE /auth/account {password}`, customers only; orders kept with `user_id` null
+- `OpenApiExtras` → `api/app/Support/OpenApiExtras.php` — spec details Scramble cannot infer (query params, optional token, delete body)

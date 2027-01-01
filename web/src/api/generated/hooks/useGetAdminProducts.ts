@@ -3,24 +3,24 @@
 * Do not edit manually.
 */
 
-import type { GetAdminProductsQueryResponse, GetAdminProducts401 } from "../types/GetAdminProducts.ts";
+import type { GetAdminProductsQueryResponse, GetAdminProductsQueryParams, GetAdminProducts401 } from "../types/GetAdminProducts.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { getAdminProducts } from "../clients/getAdminProducts.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-export const getAdminProductsQueryKey = () => [{ url: '/admin/products' }] as const
+export const getAdminProductsQueryKey = (params?: GetAdminProductsQueryParams) => [{ url: '/admin/products' }, ...(params ? [params] : [])] as const
 
 export type GetAdminProductsQueryKey = ReturnType<typeof getAdminProductsQueryKey>
 
-export function getAdminProductsQueryOptions(config: Partial<RequestConfig> & { client?: Client } = {}) {
+export function getAdminProductsQueryOptions(params?: GetAdminProductsQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
-        const queryKey = getAdminProductsQueryKey()
+        const queryKey = getAdminProductsQueryKey(params)
         return queryOptions<GetAdminProductsQueryResponse, ResponseErrorConfig<GetAdminProducts401>, GetAdminProductsQueryResponse, typeof queryKey>({
          
          queryKey,
          queryFn: async ({ signal }) => {
-            return getAdminProducts({ ...config, signal: config.signal ?? signal })
+            return getAdminProducts(params, { ...config, signal: config.signal ?? signal })
          },
         })
 
@@ -29,7 +29,7 @@ export function getAdminProductsQueryOptions(config: Partial<RequestConfig> & { 
 /**
  * {@link /admin/products}
  */
-export function useGetAdminProducts<TData = GetAdminProductsQueryResponse, TQueryData = GetAdminProductsQueryResponse, TQueryKey extends QueryKey = GetAdminProductsQueryKey>(options: 
+export function useGetAdminProducts<TData = GetAdminProductsQueryResponse, TQueryData = GetAdminProductsQueryResponse, TQueryKey extends QueryKey = GetAdminProductsQueryKey>(params?: GetAdminProductsQueryParams, options: 
 {
   query?: Partial<QueryObserverOptions<GetAdminProductsQueryResponse, ResponseErrorConfig<GetAdminProducts401>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
@@ -38,11 +38,11 @@ export function useGetAdminProducts<TData = GetAdminProductsQueryResponse, TQuer
 
          const { query: queryConfig = {}, client: config = {} } = options ?? {}
          const { client: queryClient, ...resolvedOptions } = queryConfig
-         const queryKey = resolvedOptions?.queryKey ?? getAdminProductsQueryKey()
+         const queryKey = resolvedOptions?.queryKey ?? getAdminProductsQueryKey(params)
          
 
          const query = useQuery({
-          ...getAdminProductsQueryOptions(config),
+          ...getAdminProductsQueryOptions(params, config),
           ...resolvedOptions,
           queryKey,
          } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetAdminProducts401>> & { queryKey: TQueryKey }

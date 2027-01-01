@@ -5,6 +5,31 @@
 
 import type { ProductResource } from "./ProductResource.ts";
 
+export const getProductsQueryParamsSortEnum = {
+    newest: "newest"
+} as const;
+
+export type GetProductsQueryParamsSortEnumKey = (typeof getProductsQueryParamsSortEnum)[keyof typeof getProductsQueryParamsSortEnum];
+
+export type GetProductsQueryParams = {
+    /**
+     * @type string | undefined
+    */
+    category?: string;
+    /**
+     * @type string | undefined
+    */
+    q?: string;
+    /**
+     * @type string | undefined
+    */
+    sort?: GetProductsQueryParamsSortEnumKey;
+    /**
+     * @type integer | undefined
+    */
+    page?: number;
+};
+
 /**
  * @description Paginated set of `ProductResource`
 */
@@ -101,5 +126,6 @@ export type GetProductsQueryResponse = GetProducts200;
 
 export type GetProductsQuery = {
     Response: GetProducts200;
+    QueryParams: GetProductsQueryParams;
     Errors: any;
 };

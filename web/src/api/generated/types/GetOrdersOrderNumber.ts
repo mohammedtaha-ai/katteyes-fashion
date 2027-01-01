@@ -12,8 +12,25 @@ export type GetOrdersOrderNumberPathParams = {
     order_number: string;
 };
 
+export type GetOrdersOrderNumberQueryParams = {
+    /**
+     * @type string | undefined, email
+    */
+    email?: string;
+};
+
 export type GetOrdersOrderNumber200 = {
     data: (OrderResource & object);
+};
+
+/**
+ * @description A bearer token was sent and is invalid or expired
+*/
+export type GetOrdersOrderNumber401 = {
+    /**
+     * @type string
+    */
+    message: string;
 };
 
 /**
@@ -32,5 +49,6 @@ export type GetOrdersOrderNumberQueryResponse = GetOrdersOrderNumber200;
 export type GetOrdersOrderNumberQuery = {
     Response: GetOrdersOrderNumber200;
     PathParams: GetOrdersOrderNumberPathParams;
-    Errors: GetOrdersOrderNumber404;
+    QueryParams: GetOrdersOrderNumberQueryParams;
+    Errors: GetOrdersOrderNumber401 | GetOrdersOrderNumber404;
 };

@@ -12,7 +12,7 @@ class Order extends Model
     use HasFactory;
 
     protected $fillable = [
-        'order_number', 'user_id', 'status',
+        'order_number', 'client_reference', 'user_id', 'status',
         'customer_name', 'customer_email', 'customer_address', 'customer_notes',
         'subtotal', 'total', 'currency', 'whatsapp_sent_at',
     ];

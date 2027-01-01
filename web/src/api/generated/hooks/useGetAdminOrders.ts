@@ -3,24 +3,24 @@
 * Do not edit manually.
 */
 
-import type { GetAdminOrdersQueryResponse, GetAdminOrders401 } from "../types/GetAdminOrders.ts";
+import type { GetAdminOrdersQueryResponse, GetAdminOrdersQueryParams, GetAdminOrders401 } from "../types/GetAdminOrders.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { getAdminOrders } from "../clients/getAdminOrders.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-export const getAdminOrdersQueryKey = () => [{ url: '/admin/orders' }] as const
+export const getAdminOrdersQueryKey = (params?: GetAdminOrdersQueryParams) => [{ url: '/admin/orders' }, ...(params ? [params] : [])] as const
 
 export type GetAdminOrdersQueryKey = ReturnType<typeof getAdminOrdersQueryKey>
 
-export function getAdminOrdersQueryOptions(config: Partial<RequestConfig> & { client?: Client } = {}) {
+export function getAdminOrdersQueryOptions(params?: GetAdminOrdersQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
-        const queryKey = getAdminOrdersQueryKey()
+        const queryKey = getAdminOrdersQueryKey(params)
         return queryOptions<GetAdminOrdersQueryResponse, ResponseErrorConfig<GetAdminOrders401>, GetAdminOrdersQueryResponse, typeof queryKey>({
          
          queryKey,
          queryFn: async ({ signal }) => {
-            return getAdminOrders({ ...config, signal: config.signal ?? signal })
+            return getAdminOrders(params, { ...config, signal: config.signal ?? signal })
          },
         })
 
@@ -29,7 +29,7 @@ export function getAdminOrdersQueryOptions(config: Partial<RequestConfig> & { cl
 /**
  * {@link /admin/orders}
  */
-export function useGetAdminOrders<TData = GetAdminOrdersQueryResponse, TQueryData = GetAdminOrdersQueryResponse, TQueryKey extends QueryKey = GetAdminOrdersQueryKey>(options: 
+export function useGetAdminOrders<TData = GetAdminOrdersQueryResponse, TQueryData = GetAdminOrdersQueryResponse, TQueryKey extends QueryKey = GetAdminOrdersQueryKey>(params?: GetAdminOrdersQueryParams, options: 
 {
   query?: Partial<QueryObserverOptions<GetAdminOrdersQueryResponse, ResponseErrorConfig<GetAdminOrders401>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
@@ -38,11 +38,11 @@ export function useGetAdminOrders<TData = GetAdminOrdersQueryResponse, TQueryDat
 
          const { query: queryConfig = {}, client: config = {} } = options ?? {}
          const { client: queryClient, ...resolvedOptions } = queryConfig
-         const queryKey = resolvedOptions?.queryKey ?? getAdminOrdersQueryKey()
+         const queryKey = resolvedOptions?.queryKey ?? getAdminOrdersQueryKey(params)
          
 
          const query = useQuery({
-          ...getAdminOrdersQueryOptions(config),
+          ...getAdminOrdersQueryOptions(params, config),
           ...resolvedOptions,
           queryKey,
          } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetAdminOrders401>> & { queryKey: TQueryKey }

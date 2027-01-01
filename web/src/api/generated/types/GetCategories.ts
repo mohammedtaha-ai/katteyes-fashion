@@ -3,16 +3,16 @@
 * Do not edit manually.
 */
 
-import type { CategoryResource } from "./CategoryResource.ts";
+import type { PublicCategoryResource } from "./PublicCategoryResource.ts";
 
 /**
- * @description Array of `CategoryResource`
+ * @description Array of `PublicCategoryResource`
 */
 export type GetCategories200 = {
     /**
      * @type array
     */
-    data: CategoryResource[];
+    data: PublicCategoryResource[];
 };
 
 export type GetCategoriesQueryResponse = GetCategories200;

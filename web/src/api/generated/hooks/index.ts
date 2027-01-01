@@ -4,6 +4,7 @@ export type { DeleteAdminOrdersOrderNumberMutationKey } from "./useDeleteAdminOr
 export type { DeleteAdminProductsProductMutationKey } from "./useDeleteAdminProductsProduct.ts";
 export type { DeleteAdminProductsProductForceMutationKey } from "./useDeleteAdminProductsProductForce.ts";
 export type { DeleteAdminProductsProductImagesImageMutationKey } from "./useDeleteAdminProductsProductImagesImage.ts";
+export type { DeleteAuthAccountMutationKey } from "./useDeleteAuthAccount.ts";
 export type { GetAdminCategoriesQueryKey } from "./useGetAdminCategories.ts";
 export type { GetAdminCategoriesIdQueryKey } from "./useGetAdminCategoriesId.ts";
 export type { GetAdminDashboardStatsQueryKey } from "./useGetAdminDashboardStats.ts";
@@ -50,6 +51,9 @@ export { useDeleteAdminProductsProductForce } from "./useDeleteAdminProductsProd
 export { deleteAdminProductsProductImagesImageMutationKey } from "./useDeleteAdminProductsProductImagesImage.ts";
 export { deleteAdminProductsProductImagesImageMutationOptions } from "./useDeleteAdminProductsProductImagesImage.ts";
 export { useDeleteAdminProductsProductImagesImage } from "./useDeleteAdminProductsProductImagesImage.ts";
+export { deleteAuthAccountMutationKey } from "./useDeleteAuthAccount.ts";
+export { deleteAuthAccountMutationOptions } from "./useDeleteAuthAccount.ts";
+export { useDeleteAuthAccount } from "./useDeleteAuthAccount.ts";
 export { getAdminCategoriesQueryKey } from "./useGetAdminCategories.ts";
 export { getAdminCategoriesQueryOptions } from "./useGetAdminCategories.ts";
 export { useGetAdminCategories } from "./useGetAdminCategories.ts";

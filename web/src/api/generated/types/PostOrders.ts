@@ -11,6 +11,16 @@ export type PostOrders201 = {
 };
 
 /**
+ * @description A bearer token was sent and is invalid or expired
+*/
+export type PostOrders401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
  * @description Validation error
 */
 export type PostOrders422 = {
@@ -38,5 +48,5 @@ export type PostOrdersMutationResponse = PostOrders201;
 export type PostOrdersMutation = {
     Response: PostOrders201;
     Request: PostOrdersMutationRequest;
-    Errors: PostOrders422;
+    Errors: PostOrders401 | PostOrders422;
 };

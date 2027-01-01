@@ -23,9 +23,11 @@ class ProductResource extends JsonResource
             'images'     => $this->whenLoaded('images', fn () =>
                 ProductImageResource::collection($this->images)
             ),
+            /** @var list<string> */
             'colors'     => $this->whenLoaded('options', fn () =>
                 $this->options->where('type', 'color')->pluck('value')->values()
             ),
+            /** @var list<string> */
             'sizes'      => $this->whenLoaded('options', fn () =>
                 $this->options->where('type', 'size')->pluck('value')->values()
             ),

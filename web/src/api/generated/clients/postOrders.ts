@@ -4,7 +4,7 @@
 */
 
 import fetch from "@/api/http";
-import type { PostOrdersMutationRequest, PostOrdersMutationResponse, PostOrders422 } from "../types/PostOrders.ts";
+import type { PostOrdersMutationRequest, PostOrdersMutationResponse, PostOrders401, PostOrders422 } from "../types/PostOrders.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 
 function getPostOrdersUrl() {
@@ -20,6 +20,6 @@ export async function postOrders(data: PostOrdersMutationRequest, config: Partia
 
   const requestData = data
 
-  const res = await request<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders422>, PostOrdersMutationRequest>({ method : "POST", url : getPostOrdersUrl().url.toString(), data : requestData, ... requestConfig })
+  const res = await request<PostOrdersMutationResponse, ResponseErrorConfig<PostOrders401 | PostOrders422>, PostOrdersMutationRequest>({ method : "POST", url : getPostOrdersUrl().url.toString(), data : requestData, ... requestConfig })
   return res.data
 }

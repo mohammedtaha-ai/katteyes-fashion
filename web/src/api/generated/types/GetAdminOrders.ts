@@ -5,6 +5,35 @@
 
 import type { OrderResource } from "./OrderResource.ts";
 
+export const getAdminOrdersQueryParamsStatusEnum = {
+    new: "new",
+    confirmed: "confirmed",
+    shipped: "shipped",
+    delivered: "delivered",
+    cancelled: "cancelled"
+} as const;
+
+export type GetAdminOrdersQueryParamsStatusEnumKey = (typeof getAdminOrdersQueryParamsStatusEnum)[keyof typeof getAdminOrdersQueryParamsStatusEnum];
+
+export type GetAdminOrdersQueryParams = {
+    /**
+     * @type string | undefined
+    */
+    status?: GetAdminOrdersQueryParamsStatusEnumKey;
+    /**
+     * @type string | undefined, date
+    */
+    from?: string;
+    /**
+     * @type string | undefined, date
+    */
+    to?: string;
+    /**
+     * @type integer | undefined
+    */
+    page?: number;
+};
+
 /**
  * @description Paginated set of `OrderResource`
 */
@@ -112,5 +141,6 @@ export type GetAdminOrdersQueryResponse = GetAdminOrders200;
 
 export type GetAdminOrdersQuery = {
     Response: GetAdminOrders200;
+    QueryParams: GetAdminOrdersQueryParams;
     Errors: GetAdminOrders401;
 };

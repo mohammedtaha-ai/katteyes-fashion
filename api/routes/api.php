@@ -15,14 +15,19 @@ Route::middleware('throttle:auth')->group(function () {
 Route::get('categories', [\App\Http\Controllers\Api\V1\CategoryController::class, 'index']);
 Route::get('products',   [\App\Http\Controllers\Api\V1\ProductController::class, 'index']);
 Route::get('products/{slug}', [\App\Http\Controllers\Api\V1\ProductController::class, 'show']);
-Route::post('orders', [\App\Http\Controllers\Api\V1\OrderController::class, 'store']);
-Route::get('orders/{order_number}', [\App\Http\Controllers\Api\V1\OrderController::class, 'show']);
+// public, but a bearer token is honoured when sent
+Route::middleware(\App\Http\Middleware\OptionalSanctumAuth::class)->group(function () {
+    Route::post('orders', [\App\Http\Controllers\Api\V1\OrderController::class, 'store']);
+    Route::get('orders/{order_number}', [\App\Http\Controllers\Api\V1\OrderController::class, 'show']);
+});
 
 // auth-protected
 Route::middleware('auth:sanctum')->group(function () {
     Route::get ('auth/me',         [AuthController::class, 'me']);
     Route::post('auth/logout',     [AuthController::class, 'logout']);
     Route::post('auth/logout-all', [AuthController::class, 'logoutAll']);
+    Route::delete('auth/account', [AuthController::class, 'destroyAccount'])
+        ->middleware(['role:customer', 'throttle:auth']);
 
     Route::get('my/orders',                 [\App\Http\Controllers\Api\V1\MyOrdersController::class, 'index']);
     Route::get('my/orders/{order_number}',  [\App\Http\Controllers\Api\V1\MyOrdersController::class, 'show']);

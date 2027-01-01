@@ -49,8 +49,13 @@ export type StoreOrderRequest = {
     */
     customer_notes?: string | null;
     /**
-     * @maxLength 150
-     * @type string, email
+     * @type string,null, uuid
     */
-    customer_email: string;
+    client_reference?: string | null;
+    /**
+     * @description Required for guests (no bearer token).
+     * @maxLength 150
+     * @type string | undefined, email
+    */
+    customer_email?: string;
 };

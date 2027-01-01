@@ -227,19 +227,7 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "No content",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "minItems": 0,
-                                    "maxItems": 0
-                                }
-                            }
-                        }
+                        "description": "No content"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -255,22 +243,67 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "No content",
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/auth/account": {
+            "delete": {
+                "operationId": "deleteAuthAccount",
+                "summary": "Permanent. The store keeps the orders, no longer linked to an account",
+                "tags": [
+                    "Auth"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "password": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "password"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
                                     },
-                                    "minItems": 0,
-                                    "maxItems": 0
+                                    "required": [
+                                        "message"
+                                    ]
                                 }
                             }
                         }
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -283,7 +316,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Array of `CategoryResource`",
+                        "description": "Array of `PublicCategoryResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -292,7 +325,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/CategoryResource"
+                                                "$ref": "#/components/schemas/PublicCategoryResource"
                                             }
                                         }
                                     },
@@ -312,6 +345,22 @@
                 "operationId": "getAdminCategories",
                 "tags": [
                     "Category"
+                ],
+                "parameters": [
+                    {
+                        "name": "with_trashed",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -722,6 +771,15 @@
                 "tags": [
                     "MyOrders"
                 ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Paginated set of `OrderResource`",
@@ -976,9 +1034,32 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "description": "A bearer token was sent and is invalid or expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 },
-                "security": []
+                "security": [
+                    {},
+                    {
+                        "http": []
+                    }
+                ]
             }
         },
         "/orders/{order_number}": {
@@ -994,6 +1075,14 @@
                         "required": true,
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "email",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
                         }
                     }
                 ],
@@ -1028,9 +1117,32 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "description": "A bearer token was sent and is invalid or expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 },
-                "security": []
+                "security": [
+                    {},
+                    {
+                        "http": []
+                    }
+                ]
             }
         },
         "/admin/orders": {
@@ -1038,6 +1150,45 @@
                 "operationId": "getAdminOrders",
                 "tags": [
                     "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "new",
+                                "confirmed",
+                                "shipped",
+                                "delivered",
+                                "cancelled"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -1343,6 +1494,39 @@
                 "tags": [
                     "Product"
                 ],
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "newest"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Paginated set of `ProductResource`",
@@ -1557,6 +1741,40 @@
                 "operationId": "getAdminProducts",
                 "tags": [
                     "Product"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "inactive"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -2312,7 +2530,7 @@
                         "type": "string"
                     },
                     "status": {
-                        "type": "string"
+                        "$ref": "#/components/schemas/OrderStatus"
                     },
                     "customer_name": {
                         "type": "string"
@@ -2345,7 +2563,8 @@
                         "type": "string"
                     },
                     "created_at": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "date-time"
                     },
                     "items": {
                         "type": "array",
@@ -2511,11 +2730,15 @@
                     },
                     "colors": {
                         "type": "array",
-                        "items": {}
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "sizes": {
                         "type": "array",
-                        "items": {}
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 },
                 "required": [
@@ -2598,6 +2821,44 @@
                     "images"
                 ],
                 "title": "ProductUpsertRequest"
+            },
+            "PublicCategoryResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "sort_order": {
+                        "type": "integer"
+                    },
+                    "products_count": {
+                        "type": "integer"
+                    },
+                    "image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "is_active",
+                    "sort_order",
+                    "image_url"
+                ],
+                "title": "PublicCategoryResource"
             },
             "RecentOrderResource": {
                 "type": "object",
@@ -2730,17 +2991,24 @@
                         ],
                         "maxLength": 1000
                     },
+                    "client_reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
                     "customer_email": {
                         "type": "string",
                         "format": "email",
+                        "description": "Required for guests (no bearer token).",
                         "maxLength": 150
                     }
                 },
                 "required": [
                     "items",
                     "customer_name",
-                    "customer_address",
-                    "customer_email"
+                    "customer_address"
                 ],
                 "title": "StoreOrderRequest"
             },
@@ -2781,7 +3049,11 @@
                         "type": "string"
                     },
                     "role": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "admin",
+                            "customer"
+                        ]
                     }
                 },
                 "required": [

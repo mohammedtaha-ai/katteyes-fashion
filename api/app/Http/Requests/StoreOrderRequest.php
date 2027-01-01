@@ -23,6 +23,7 @@ class StoreOrderRequest extends FormRequest
             'customer_name' => 'required|string|max:100',
             'customer_address' => 'required|string|max:1000',
             'customer_notes' => 'nullable|string|max:1000',
+            'client_reference' => 'nullable|uuid',
         ];
         if (! $this->user()) {
             $rules['customer_email'] = 'required|email|max:150';

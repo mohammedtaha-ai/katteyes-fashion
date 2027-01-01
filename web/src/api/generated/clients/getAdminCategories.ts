@@ -4,7 +4,7 @@
 */
 
 import fetch from "@/api/http";
-import type { GetAdminCategoriesQueryResponse, GetAdminCategories401 } from "../types/GetAdminCategories.ts";
+import type { GetAdminCategoriesQueryResponse, GetAdminCategoriesQueryParams, GetAdminCategories401 } from "../types/GetAdminCategories.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 
 function getGetAdminCategoriesUrl() {
@@ -15,11 +15,11 @@ function getGetAdminCategoriesUrl() {
 /**
  * {@link /admin/categories}
  */
-export async function getAdminCategories(config: Partial<RequestConfig> & { client?: Client } = {}) {
+export async function getAdminCategories(params?: GetAdminCategoriesQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
   const { client: request = fetch, ...requestConfig } = config
 
 
 
-  const res = await request<GetAdminCategoriesQueryResponse, ResponseErrorConfig<GetAdminCategories401>, unknown>({ method : "GET", url : getGetAdminCategoriesUrl().url.toString(), ... requestConfig })
+  const res = await request<GetAdminCategoriesQueryResponse, ResponseErrorConfig<GetAdminCategories401>, unknown>({ method : "GET", url : getGetAdminCategoriesUrl().url.toString(), params, ... requestConfig })
   return res.data
 }

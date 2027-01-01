@@ -4,7 +4,7 @@
 */
 
 import fetch from "@/api/http";
-import type { GetOrdersOrderNumberQueryResponse, GetOrdersOrderNumberPathParams, GetOrdersOrderNumber404 } from "../types/GetOrdersOrderNumber.ts";
+import type { GetOrdersOrderNumberQueryResponse, GetOrdersOrderNumberPathParams, GetOrdersOrderNumberQueryParams, GetOrdersOrderNumber401, GetOrdersOrderNumber404 } from "../types/GetOrdersOrderNumber.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 
 function getGetOrdersOrderNumberUrl(order_number: GetOrdersOrderNumberPathParams["order_number"]) {
@@ -15,11 +15,11 @@ function getGetOrdersOrderNumberUrl(order_number: GetOrdersOrderNumberPathParams
 /**
  * {@link /orders/:order_number}
  */
-export async function getOrdersOrderNumber(order_number: GetOrdersOrderNumberPathParams["order_number"], config: Partial<RequestConfig> & { client?: Client } = {}) {
+export async function getOrdersOrderNumber(order_number: GetOrdersOrderNumberPathParams["order_number"], params?: GetOrdersOrderNumberQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
   const { client: request = fetch, ...requestConfig } = config
 
 
 
-  const res = await request<GetOrdersOrderNumberQueryResponse, ResponseErrorConfig<GetOrdersOrderNumber404>, unknown>({ method : "GET", url : getGetOrdersOrderNumberUrl(order_number).url.toString(), ... requestConfig })
+  const res = await request<GetOrdersOrderNumberQueryResponse, ResponseErrorConfig<GetOrdersOrderNumber401 | GetOrdersOrderNumber404>, unknown>({ method : "GET", url : getGetOrdersOrderNumberUrl(order_number).url.toString(), params, ... requestConfig })
   return res.data
 }

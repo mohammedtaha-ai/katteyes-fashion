@@ -5,6 +5,13 @@
 
 import type { OrderResource } from "./OrderResource.ts";
 
+export type GetMyOrdersQueryParams = {
+    /**
+     * @type integer | undefined
+    */
+    page?: number;
+};
+
 /**
  * @description Paginated set of `OrderResource`
 */
@@ -112,5 +119,6 @@ export type GetMyOrdersQueryResponse = GetMyOrders200;
 
 export type GetMyOrdersQuery = {
     Response: GetMyOrders200;
+    QueryParams: GetMyOrdersQueryParams;
     Errors: GetMyOrders401;
 };

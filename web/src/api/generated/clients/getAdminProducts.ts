@@ -4,7 +4,7 @@
 */
 
 import fetch from "@/api/http";
-import type { GetAdminProductsQueryResponse, GetAdminProducts401 } from "../types/GetAdminProducts.ts";
+import type { GetAdminProductsQueryResponse, GetAdminProductsQueryParams, GetAdminProducts401 } from "../types/GetAdminProducts.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 
 function getGetAdminProductsUrl() {
@@ -15,11 +15,11 @@ function getGetAdminProductsUrl() {
 /**
  * {@link /admin/products}
  */
-export async function getAdminProducts(config: Partial<RequestConfig> & { client?: Client } = {}) {
+export async function getAdminProducts(params?: GetAdminProductsQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
   const { client: request = fetch, ...requestConfig } = config
 
 
 
-  const res = await request<GetAdminProductsQueryResponse, ResponseErrorConfig<GetAdminProducts401>, unknown>({ method : "GET", url : getGetAdminProductsUrl().url.toString(), ... requestConfig })
+  const res = await request<GetAdminProductsQueryResponse, ResponseErrorConfig<GetAdminProducts401>, unknown>({ method : "GET", url : getGetAdminProductsUrl().url.toString(), params, ... requestConfig })
   return res.data
 }

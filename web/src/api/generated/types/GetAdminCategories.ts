@@ -5,6 +5,17 @@
 
 import type { CategoryResource } from "./CategoryResource.ts";
 
+export type GetAdminCategoriesQueryParams = {
+    /**
+     * @type boolean | undefined
+    */
+    with_trashed?: boolean;
+    /**
+     * @type integer | undefined
+    */
+    page?: number;
+};
+
 /**
  * @description Paginated set of `CategoryResource`
 */
@@ -112,5 +123,6 @@ export type GetAdminCategoriesQueryResponse = GetAdminCategories200;
 
 export type GetAdminCategoriesQuery = {
     Response: GetAdminCategories200;
+    QueryParams: GetAdminCategoriesQueryParams;
     Errors: GetAdminCategories401;
 };

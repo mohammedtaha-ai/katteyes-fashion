@@ -61,9 +61,9 @@ export type ProductResource = {
     /**
      * @type array | undefined
     */
-    colors?: any[];
+    colors?: string[];
     /**
      * @type array | undefined
     */
-    sizes?: any[];
+    sizes?: string[];
 };

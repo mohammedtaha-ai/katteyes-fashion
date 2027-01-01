@@ -3,24 +3,24 @@
 * Do not edit manually.
 */
 
-import type { GetProductsQueryResponse } from "../types/GetProducts.ts";
+import type { GetProductsQueryResponse, GetProductsQueryParams } from "../types/GetProducts.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/http";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { getProducts } from "../clients/getProducts.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-export const getProductsQueryKey = () => [{ url: '/products' }] as const
+export const getProductsQueryKey = (params?: GetProductsQueryParams) => [{ url: '/products' }, ...(params ? [params] : [])] as const
 
 export type GetProductsQueryKey = ReturnType<typeof getProductsQueryKey>
 
-export function getProductsQueryOptions(config: Partial<RequestConfig> & { client?: Client } = {}) {
+export function getProductsQueryOptions(params?: GetProductsQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
-        const queryKey = getProductsQueryKey()
+        const queryKey = getProductsQueryKey(params)
         return queryOptions<GetProductsQueryResponse, ResponseErrorConfig<Error>, GetProductsQueryResponse, typeof queryKey>({
          
          queryKey,
          queryFn: async ({ signal }) => {
-            return getProducts({ ...config, signal: config.signal ?? signal })
+            return getProducts(params, { ...config, signal: config.signal ?? signal })
          },
         })
 
@@ -29,7 +29,7 @@ export function getProductsQueryOptions(config: Partial<RequestConfig> & { clien
 /**
  * {@link /products}
  */
-export function useGetProducts<TData = GetProductsQueryResponse, TQueryData = GetProductsQueryResponse, TQueryKey extends QueryKey = GetProductsQueryKey>(options: 
+export function useGetProducts<TData = GetProductsQueryResponse, TQueryData = GetProductsQueryResponse, TQueryKey extends QueryKey = GetProductsQueryKey>(params?: GetProductsQueryParams, options: 
 {
   query?: Partial<QueryObserverOptions<GetProductsQueryResponse, ResponseErrorConfig<Error>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
@@ -38,11 +38,11 @@ export function useGetProducts<TData = GetProductsQueryResponse, TQueryData = Ge
 
          const { query: queryConfig = {}, client: config = {} } = options ?? {}
          const { client: queryClient, ...resolvedOptions } = queryConfig
-         const queryKey = resolvedOptions?.queryKey ?? getProductsQueryKey()
+         const queryKey = resolvedOptions?.queryKey ?? getProductsQueryKey(params)
          
 
          const query = useQuery({
-          ...getProductsQueryOptions(config),
+          ...getProductsQueryOptions(params, config),
           ...resolvedOptions,
           queryKey,
          } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Error>> & { queryKey: TQueryKey }
