@@ -5,23 +5,143 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
+    /** Bump the version whenever the cached shape changes. */
+    private const CACHE_KEY = 'admin.dashboard.stats.v2';
+
+    private const CACHE_SECONDS = 60;
+
+    private const STATUSES = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+
+    private const TREND_DAYS = 30;
+
+    private const LIST_LIMIT = 5;
+
     public function stats()
     {
-        $data = Cache::remember('admin.dashboard.stats', 300, function () {
+        $data = Cache::remember(self::CACHE_KEY, self::CACHE_SECONDS, function () {
+            $distribution = $this->statusDistribution();
+
             return [
-                'products_total' => Product::count(),
-                'products_active' => Product::where('is_active', true)->count(),
-                'products_inactive' => Product::where('is_active', false)->count(),
-                'categories_count' => Category::count(),
-                'orders_new' => Order::where('status', 'new')->count(),
+                'kpis' => [
+                    'revenue_total' => $this->money(Order::where('status', '!=', 'cancelled')->sum('total')),
+                    'orders_total' => array_sum($distribution),
+                    'orders_new' => $distribution['new'],
+                    'products_active' => Product::where('is_active', true)->count(),
+                    'categories_total' => Category::count(),
+                ],
+                'sales_trend' => $this->salesTrend(),
+                'status_distribution' => $distribution,
+                'top_products' => $this->topProducts(),
+                'recent_orders' => $this->recentOrders(),
             ];
         });
 
         return response()->json(['data' => $data]);
+    }
+
+    /** @return array<string, int> every status, zero when it has no orders */
+    private function statusDistribution(): array
+    {
+        $counts = Order::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $distribution = [];
+        foreach (self::STATUSES as $status) {
+            $distribution[$status] = (int) ($counts[$status] ?? 0);
+        }
+
+        return $distribution;
+    }
+
+    /**
+     * One entry per day, oldest first, ending today. `orders` counts every order
+     * placed that day; `revenue` leaves out cancelled ones.
+     */
+    private function salesTrend(): array
+    {
+        $start = now()->subDays(self::TREND_DAYS - 1)->startOfDay();
+
+        $days = Order::query()
+            ->selectRaw('DATE(created_at) as day')
+            ->selectRaw("SUM(CASE WHEN status != 'cancelled' THEN total ELSE 0 END) as revenue")
+            ->selectRaw('COUNT(*) as orders')
+            ->whereBetween('created_at', [$start, now()->endOfDay()])
+            ->groupByRaw('DATE(created_at)')
+            ->toBase()
+            ->get()
+            ->keyBy('day');
+
+        $trend = [];
+        for ($offset = 0; $offset < self::TREND_DAYS; $offset++) {
+            $date = $start->copy()->addDays($offset)->toDateString();
+            $trend[] = [
+                'date' => $date,
+                'revenue' => $this->money($days[$date]->revenue ?? 0),
+                'orders' => (int) ($days[$date]->orders ?? 0),
+            ];
+        }
+
+        return $trend;
+    }
+
+    /**
+     * Best sellers by quantity. The join ignores the soft-delete scope, so a
+     * product removed after being sold keeps its place and name.
+     */
+    private function topProducts(): array
+    {
+        return OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->join('products', 'products.id', '=', 'order_items.product_id')
+            ->where('orders.status', '!=', 'cancelled')
+            ->select('products.id', 'products.name')
+            ->selectRaw('SUM(order_items.quantity) as total_sold')
+            ->selectRaw('SUM(order_items.price * order_items.quantity) as revenue')
+            ->groupBy('products.id', 'products.name')
+            ->orderByDesc('total_sold')
+            ->orderByDesc('revenue')
+            ->orderBy('products.id')
+            ->limit(self::LIST_LIMIT)
+            ->toBase()
+            ->get()
+            ->map(fn (object $row) => [
+                'id' => (int) $row->id,
+                'name' => $row->name,
+                'total_sold' => (int) $row->total_sold,
+                'revenue' => $this->money($row->revenue),
+            ])
+            ->all();
+    }
+
+    private function recentOrders(): array
+    {
+        return Order::query()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(self::LIST_LIMIT)
+            ->get()
+            ->map(fn (Order $order) => [
+                'order_number' => $order->order_number,
+                'customer_name' => $order->customer_name,
+                'total' => $this->money($order->total),
+                'currency' => $order->currency,
+                'status' => $order->status,
+                'created_at' => $order->created_at->toIso8601ZuluString(),
+            ])
+            ->all();
+    }
+
+    /** Database sums and decimal casts arrive as strings; emit JSON numbers. */
+    private function money(mixed $value): float
+    {
+        return round((float) $value, 2);
     }
 }
